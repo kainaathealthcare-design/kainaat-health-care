@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kainaat Health Care</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b5e3e">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7f6;color:#173c37}
+header{background:#123d36;color:#fff;padding:28px 18px;text-align:center}
+header h1{margin:5px;color:#e8c778;font-size:28px}header p{margin:6px 0}
+.container{padding:18px;max-width:640px;margin:auto}
+.card{background:#fff;padding:20px;margin-bottom:14px;border-radius:14px;box-shadow:0 2px 10px #00000012}
+.card h3{color:#17483d;margin-top:0}
+input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+button{background:#17483d;color:#fff;border:0;border-radius:8px;padding:12px 16px;font-size:15px;margin:6px 4px 6px 0}
+button.light{background:#e8f0eb;color:#17483d}button.red{background:#b3261e}
+.fee{font-weight:bold;color:#0b5e3e;font-size:17px}.msg{white-space:pre-line}
+footer{background:#123d36;color:#fff;text-align:center;padding:20px}
+.hidden{display:none}
+</style></head><body>
+<header><h1>KAINAAT HEALTH CARE</h1><p>PHARMACY &amp; DOCTOR OPD</p><p>আপনার সুস্থতাই আমাদের লক্ষ্য</p></header>
+<div class="container">
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+ <div class="card"><h3>📱 রোগীর Login</h3>
+  <div><button id="tabLogin">Login</button><button id="tabCreate" class="light">Create Account</button></div>
+  <input id="pMobile" type="tel" maxlength="10" placeholder="মোবাইল নম্বর">
+  <input id="pPass" type="password" placeholder="Password">
+  <input id="pPass2" type="password" placeholder="Confirm Password" class="hidden">
+  <button id="btnPatientLogin">Login</button>
+  <button id="btnPatientCreate" class="hidden">Create Account</button>
+  <p id="patientMsg" class="msg"></p>
+ </div>
+ <div class="card"><h3>🔐 Admin Login</h3>
+  <input id="adminEmail" type="email" placeholder="Admin Email">
+  <input id="adminPass" type="password" placeholder="Admin Password">
+  <button id="btnAdminLogin">Admin Login</button>
+  <p id="adminMsg" class="msg"></p>
+ </div>
+</div>
+
+<!-- PATIENT SCREEN -->
+<div id="patientScreen" class="hidden">
+ <div class="card"><p id="patientInfo"></p><button id="btnPatientLogout" class="light">Logout</button></div>
+ <div id="doctorList"></div>
+ <div class="card hidden" id="bookingBox"><h3>📅 Book Appointment</h3>
+  <p id="bookingDoctor"></p><p class="fee" id="bookingFee"></p>
+  <input id="patientName" placeholder="রোগীর নাম">
+  <input id="patientPhone" type="tel" maxlength="10" placeholder="মোবাইল নম্বর">
+  <input id="bookingDate" type="date">
+  <button id="btnConfirmBooking">Confirm Booking</button>
+  <p id="bookingMsg" class="msg"></p>
+ </div>
+ <div class="card"><h3>💊 Pharmacy</h3><p>এখানে সব ধরনের Allopathic Medicine পাওয়া যায়।</p></div>
+ <div class="card"><h3>🩸 Blood Collection</h3>
+  <p>বাড়ি থেকে রক্ত নেওয়া হয়। সব রকমের রক্ত Collection করা হয় এবং ভালো জায়গায় পরীক্ষা করানো হয়।</p>
+  <input id="bloodName" placeholder="রোগীর নাম">
+  <input id="bloodPhone" type="tel" maxlength="10" placeholder="মোবাইল নম্বর">
+  <input id="bloodAddress" placeholder="বাড়ির ঠিকানা">
+  <input id="bloodTest" placeholder="কোন পরীক্ষা করাতে চান">
+  <input id="bloodDate" type="date">
+  <button id="btnBloodBooking">রক্ত নেওয়ার Booking করুন</button>
+  <p id="bloodMsg" class="msg"></p>
+ </div>
+ <div class="card"><h3>📞 যোগাযোগ</h3><p id="contactInfo" class="msg">তথ্য শীঘ্রই আসছে</p></div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div id="adminScreen" class="hidden">
+ <div class="card"><h3>🔐 Admin Panel</h3><button id="btnAdminLogout" class="light">Admin Logout</button><p id="adminPanelMsg" class="msg"></p></div>
+ <div class="card"><h3>👨‍⚕️ ডাক্তার যোগ করুন</h3>
+  <input id="docName" placeholder="ডাক্তারের নাম">
+  <input id="docDept" placeholder="কিসের ডাক্তার, যেমন Medicine Specialist">
+  <input id="docTime" placeholder="দিন আর সময়, যেমন সোম-শুক্র বিকাল ৪টা-৬টা">
+  <input id="docFee" type="number" placeholder="ডাক্তারের Fee (টাকা)">
+  <button id="btnAddDoctor">ডাক্তার যোগ করুন</button>
+ </div>
+ <div class="card"><h3>🩺 ডাক্তারের তালিকা ও Fee</h3><div id="adminDoctorList"></div></div>
+ <div class="card"><h3>📅 রোগীর Booking List</h3><div id="adminBookingList"></div></div>
+ <div class="card"><h3>🩸 Blood Collection Booking</h3><div id="adminBloodList"></div></div>
+ <div class="card"><h3>📞 যোগাযোগের তথ্য সেট করুন</h3>
+  <input id="setPhone" placeholder="যোগাযোগের ফোন নম্বর">
+  <textarea id="setAddress" placeholder="ঠিকানা"></textarea>
+  <input id="setOpen" placeholder="খোলার সময়, যেমন সকাল ৯টা">
+  <input id="setClose" placeholder="বন্ধের সময়, যেমন রাত ১০টা">
+  <button id="btnSaveSettings">Save করুন</button>
+ </div>
+</div>
+</div>
+<footer><p>© Kainaat Health Care</p><p>Pharmacy &amp; Doctor OPD</p></footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,doc,getDoc,setDoc,updateDoc,deleteDoc,onSnapshot,query,where,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyB-sa8N7l-u0eXGar276R75opyJPAXmcRg",authDomain:"kainaat-health-care.firebaseapp.com",projectId:"kainaat-health-care",storageBucket:"kainaat-health-care.firebasestorage.app",messagingSenderId:"699368359594",appId:"1:699368359594:web:1eb30e61e5373bf799b2d3"});
+const auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let doctors=[], selected=null, patientMobile="";
+
+// tabs
+function mode(create){$("pPass2").classList.toggle("hidden",!create);$("btnPatientCreate").classList.toggle("hidden",!create);$("btnPatientLogin").classList.toggle("hidden",create);$("pPass").placeholder=create?"New Password":"Password";$("tabLogin").className=create?"light":"";$("tabCreate").className=create?"":"light";$("patientMsg").innerText="";}
+$("tabLogin").onclick=()=>mode(false);$("tabCreate").onclick=()=>mode(true);
+function pEmail(){const m=$("pMobile").value.trim();return m.length==10?m+"@kainaathealthcare.app":null;}
+$("btnPatientCreate").onclick=async()=>{const e=pEmail(),p=$("pPass").value;if(!e)return $("patientMsg").innerText="❌ ১০ সংখ্যার মোবাইল নম্বর দিন";if(p.length<6)return $("patientMsg").innerText="❌ Password অন্তত ৬ সংখ্যার হতে হবে";if(p!=$("pPass2").value)return $("patientMsg").innerText="❌ দুটো Password মেলেনি";try{await createUserWithEmailAndPassword(auth,e,p);showPatient();}catch(err){$("patientMsg").innerText=err.code=="auth/email-already-in-use"?"❌ এই নম্বরে আগেই Account আছে, Login করুন":"❌ হয়নি: "+err.code;}};
+$("btnPatientLogin").onclick=async()=>{const e=pEmail();if(!e)return $("patientMsg").innerText="❌ ১০ সংখ্যার মোবাইল নম্বর দিন";try{await signInWithEmailAndPassword(auth,e,$("pPass").value);showPatient();}catch(err){$("patientMsg").innerText="❌ মোবাইল নম্বর বা Password ভুল";}};
+function showPatient(){patientMobile=$("pMobile").value.trim();$("loginScreen").classList.add("hidden");$("patientScreen").classList.remove("hidden");$("patientInfo").innerText="✅ Login হয়েছে: "+patientMobile;$("patientPhone").value=patientMobile;$("bloodPhone").value=patientMobile;loadDoctors();loadSettings();}
+$("btnPatientLogout").onclick=async()=>{await signOut(auth);location.reload();};
+
+// doctors for patient
+function loadDoctors(){onSnapshot(collection(db,"doctors"),snap=>{doctors=[];const list=$("doctorList");list.innerHTML="";if(snap.empty){list.innerHTML='<div class="card"><h3>ডাক্তারের তালিকা শীঘ্রই আসছে</h3></div>';return;}snap.forEach(d=>{const x={id:d.id,...d.data()};doctors.push(x);const div=document.createElement("div");div.className="card";div.innerHTML=`<h3>🩺 ${x.dept||""}</h3><h4>${x.name||""}</h4><p>${x.time||""}</p><p class="fee">Fee: ৳${x.fee||0}</p>`;const b=document.createElement("button");b.innerText="Book Appointment";b.onclick=()=>{selected=x;$("bookingBox").classList.remove("hidden");$("bookingDoctor").innerText=x.name+" ("+(x.dept||"")+")";$("bookingFee").innerText="Fee: ৳"+(x.fee||0);$("bookingMsg").innerText="";$("bookingBox").scrollIntoView({behavior:"smooth"});};div.appendChild(b);list.appendChild(div);});});}
+$("btnConfirmBooking").onclick=async()=>{if(!selected)return;const name=$("patientName").value.trim(),phone=$("patientPhone").value.trim(),date=$("bookingDate").value;if(!name||phone.length!=10||!date)return $("bookingMsg").innerText="❌ নাম, ১০ সংখ্যার মোবাইল আর তারিখ দিন";$("bookingMsg").innerText="বুকিং হচ্ছে...";try{const q=query(collection(db,"appointments"),where("doctorId","==",selected.id),where("date","==",date));const snap=await getDocs(q);let count=0;snap.forEach(d=>{if(d.data().status!="cancelled")count++;});const serial=count+1;await addDoc(collection(db,"appointments"),{doctor:selected.name,doctorId:selected.id,dept:selected.dept||"",name,phone,date,serial,fee:selected.fee||0,status:"booked",createdAt:new Date().toISOString()});$("bookingMsg").innerText=`✅ Booking Successfully সম্পূর্ণ হয়েছে\nডাক্তার: ${selected.name}\nরোগী: ${name}\nতারিখ: ${date}\nসিরিয়াল নম্বর: ${serial}\nFee: ৳${selected.fee||0}`;}catch(e){$("bookingMsg").innerText="❌ বুকিং হয়নি: "+(e.code||e.message);}};
+$("btnBloodBooking").onclick=async()=>{const name=$("bloodName").value.trim(),phone=$("bloodPhone").value.trim(),address=$("bloodAddress").value.trim(),test=$("bloodTest").value.trim(),date=$("bloodDate").value;if(!name||phone.length!=10||!address||!date)return $("bloodMsg").innerText="❌ নাম, মোবাইল, ঠিকানা আর তারিখ দিন";try{await addDoc(collection(db,"bloodBookings"),{name,phone,address,test,date,status:"booked",createdAt:new Date().toISOString()});$("bloodMsg").innerText=`✅ Blood Collection Booking সম্পূর্ণ হয়েছে\nরোগী: ${name}\nতারিখ: ${date}`;}catch(e){$("bloodMsg").innerText="❌ হয়নি: "+(e.code||e.message);}};
+async function loadSettings(){try{const s=await getDoc(doc(db,"settings","info"));if(s.exists()){const x=s.data();$("contactInfo").innerText=`📞 ফোন: ${x.phone||""}\n📍 ঠিকানা: ${x.address||""}\n🕘 খোলা: ${x.open||""}\n🕙 বন্ধ: ${x.close||""}`;$("setPhone").value=x.phone||"";$("setAddress").value=x.address||"";$("setOpen").value=x.open||"";$("setClose").value=x.close||"";}}catch(e){}}
+
+// admin
+$("btnAdminLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPass").value);$("loginScreen").classList.add("hidden");$("adminScreen").classList.remove("hidden");loadAdmin();loadSettings();}catch(e){$("adminMsg").innerText="❌ Email বা Password ভুল";}};
+$("btnAdminLogout").onclick=async()=>{await signOut(auth);location.reload();};
+$("btnAddDoctor").onclick=async()=>{const name=$("docName").value.trim(),dept=$("docDept").value.trim(),time=$("docTime").value.trim(),fee=Number($("docFee").value||0);if(!name||!dept||!time)return $("adminPanelMsg").innerText="❌ ডাক্তারের নাম, বিভাগ আর সময় দিন";try{await addDoc(collection(db,"doctors"),{name,dept,time,fee});$("adminPanelMsg").innerText="✅ ডাক্তার যোগ হয়েছে";$("docName").value=$("docDept").value=$("docTime").value=$("docFee").value="";}catch(e){$("adminPanelMsg").innerText="❌ হয়নি: "+(e.code||e.message);}};
+$("btnSaveSettings").onclick=async()=>{try{await setDoc(doc(db,"settings","info"),{phone:$("setPhone").value.trim(),address:$("setAddress").value.trim(),open:$("setOpen").value.trim(),close:$("setClose").value.trim()});$("adminPanelMsg").innerText="✅ যোগাযোগের তথ্য Save হয়েছে";}catch(e){$("adminPanelMsg").innerText="❌ হয়নি: "+(e.code||e.message);}};
+function loadAdmin(){
+ onSnapshot(collection(db,"doctors"),snap=>{const list=$("adminDoctorList");list.innerHTML=snap.empty?"কোনো ডাক্তার নেই":"";snap.forEach(d=>{const x=d.data();const div=document.createElement("div");div.innerHTML=`<p><b>${x.name}</b> (${x.dept||""})<br>${x.time||""}</p>`;const fee=document.createElement("input");fee.type="number";fee.value=x.fee||0;fee.placeholder="Fee";const save=document.createElement("button");save.innerText="Fee Save";save.onclick=async()=>{await updateDoc(doc(db,"doctors",d.id),{fee:Number(fee.value||0)});$("adminPanelMsg").innerText="✅ Fee বদলে গেছে";};const del=document.createElement("button");del.innerText="Delete Doctor";del.className="red";del.onclick=async()=>{if(confirm("ডাক্তার বাদ দেবেন?"))await deleteDoc(doc(db,"doctors",d.id));};div.append(fee,save,del);list.appendChild(div);});});
+ onSnapshot(collection(db,"appointments"),snap=>{const list=$("adminBookingList");let arr=[];snap.forEach(d=>arr.push({id:d.id,...d.data()}));arr.sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));list.innerHTML=arr.length?"":"কোনো Booking নেই";arr.forEach(x=>{const div=document.createElement("div");div.innerHTML=`<p><b>${x.name}</b> | ${x.phone}<br>ডাক্তার: ${x.doctor} | তারিখ: ${x.date} | সিরিয়াল: ${x.serial||"-"} | Fee: ৳${x.fee||0}<br>অবস্থা: ${x.status=="cancelled"?"❌ বাতিল":"✅ Booked"}</p>`;if(x.status!="cancelled"){const b=document.createElement("button");b.innerText="Booking বাতিল করুন";b.className="red";b.onclick=async()=>{if(confirm("Booking বাতিল করবেন?"))await updateDoc(doc(db,"appointments",x.id),{status:"cancelled"});};div.appendChild(b);}list.appendChild(div);});});
+ onSnapshot(collection(db,"bloodBookings"),snap=>{const list=$("adminBloodList");let arr=[];snap.forEach(d=>arr.push({id:d.id,...d.data()}));arr.sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));list.innerHTML=arr.length?"":"কোনো Booking নেই";arr.forEach(x=>{const div=document.createElement("div");div.innerHTML=`<p><b>${x.name}</b> | ${x.phone}<br>ঠিকানা: ${x.address}<br>পরীক্ষা: ${x.test||""} | তারিখ: ${x.date}<br>অবস্থা: ${x.status=="cancelled"?"❌ বাতিল":"✅ Booked"}</p>`;if(x.status!="cancelled"){const b=document.createElement("button");b.innerText="বাতিল করুন";b.className="red";b.onclick=async()=>{if(confirm("বাতিল করবেন?"))await updateDoc(doc(db,"bloodBookings",x.id),{status:"cancelled"});};div.appendChild(b);}list.appendChild(div);});});
+}
+</script></body></html>
