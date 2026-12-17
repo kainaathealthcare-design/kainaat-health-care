@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kainaat Health Care</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b5e3e"><link rel="icon" href="icon-192.png"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f5f7f6;
+ color:#173c37;
+}
+header{
+ background:#123d36;
+ color:white;
+ padding:25px 18px;
+ text-align:center;
+}
+header h1{margin:5px;color:#e8c778}
+header p{margin:8px 0}
+.hero{
+ padding:25px 18px;
+ background:#e8f0eb;
+ text-align:center;
+}
+.hero h2{color:#17483d}
+.container{padding:18px}
+.card{
+ background:white;
+ padding:20px;
+ margin-bottom:14px;
+ border-radius:14px;
+ box-shadow:0 2px 10px #00000012;
+}
+.card h3{color:#17483d;margin-top:0}
+button{
+ background:#17483d;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:12px 18px;
+ font-size:15px;
+}
+footer{
+ background:#123d36;
+ color:white;
+ text-align:center;
+ padding:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>KAINAAT HEALTH CARE</h1>
+<p>PHARMACY & DOCTOR OPD</p>
+<p>আপনার সুস্থতাই আমাদের লক্ষ্য</p>
+</header>
+
+<section class="hero">
+<h2>স্বাগতম Kainaat Health Care-এ</h2>
+<p>ডাক্তার দেখানো ও ফার্মেসির তথ্য এখন এক জায়গায়।</p>
+</section>
+
+<div class="container">
+<div id="doctorList"></div>
+<div class="card"><h3>📱 রোগীর Account</h3><div id="patientBox"><input id="pMobile" type="tel" placeholder="মোবাইল নম্বর"><input id="pPass" type="password" placeholder="Password"><input id="pPass2" type="password" placeholder="Confirm Password"><button onclick="createPatient()">Create Account</button><button onclick="loginPatient()">Login</button><p>নতুন হলে New Password আর Confirm Password একই লিখে Create Account চাপুন। আগের Account থাকলে শুধু Password লিখে Login চাপুন।</p></div><div id="patientDone" style="display:none"><p id="patientInfo"></p><button onclick="logoutPatient()">Logout</button></div><p id="patientMsg"></p></div><script>function pEmail(){var m=document.getElementById("pMobile").value.trim();if(m.length!=10)return null;return m+"@kainaathealthcare.app";}async function pAuth(){var a=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");var au=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");au.app=a.getApp();return au;}function pShow(m){document.getElementById("patientBox").style.display="none";document.getElementById("patientDone").style.display="block";document.getElementById("patientInfo").innerText="✅ Login হয়েছে: "+m;document.getElementById("patientMsg").innerText="";}window.createPatient=async function(){var msg=document.getElementById("patientMsg");var e=pEmail();var p=document.getElementById("pPass").value;var p2=document.getElementById("pPass2").value;if(!e){msg.innerText="❌ ১০ সংখ্যার মোবাইল নম্বর দিন";return;}if(p.length<6){msg.innerText="❌ Password অন্তত ৬ সংখ্যার হতে হবে";return;}if(p!=p2){msg.innerText="❌ দুটো Password মেলেনি";return;}try{var au=await pAuth();await au.createUserWithEmailAndPassword(au.getAuth(au.app),e,p);pShow(document.getElementById("pMobile").value.trim());}catch(err){msg.innerText=err.code=="auth/email-already-in-use"?"❌ এই নম্বরে আগেই Account আছে, Login করুন":"❌ Account তৈরি হয়নি: "+err.code;}};window.loginPatient=async function(){var msg=document.getElementById("patientMsg");var e=pEmail();var p=document.getElementById("pPass").value;if(!e){msg.innerText="❌ ১০ সংখ্যার মোবাইল নম্বর দিন";return;}if(!p){msg.innerText="❌ Password দিন";return;}try{var au=await pAuth();await au.signInWithEmailAndPassword(au.getAuth(au.app),e,p);pShow(document.getElementById("pMobile").value.trim());}catch(err){msg.innerText="❌ মোবাইল নম্বর বা Password ভুল";}};window.logoutPatient=async function(){var au=await pAuth();await au.signOut(au.getAuth(au.app));location.reload();};</script><div class="card">
+<script>async function pAuth2(){var a=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");var au=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");return{au:au,auth:au.getAuth(a.getApp())};}window.createPatient=async function(){var msg=document.getElementById("patientMsg");var e=pEmail();var p=document.getElementById("pPass").value;var p2=document.getElementById("pPass2").value;if(!e){msg.innerText="❌ ১০ সংখ্যার মোবাইল নম্বর দিন";return;}if(p.length<6){msg.innerText="❌ Password অন্তত ৬ সংখ্যার হতে হবে";return;}if(p!=p2){msg.innerText="❌ দুটো Password মেলেনি";return;}try{var x=await pAuth2();await x.au.createUserWithEmailAndPassword(x.auth,e,p);pShow(document.getElementById("pMobile").value.trim());}catch(err){msg.innerText=err.code=="auth/email-already-in-use"?"❌ এই নম্বরে আগেই Account আছে, Login করুন":"❌ Account তৈরি হয়নি: "+err.code;}};window.loginPatient=async function(){var msg=document.getElementById("patientMsg");var e=pEmail();var p=document.getElementById("pPass").value;if(!e){msg.innerText="❌ ১০ সংখ্যার মোবাইল নম্বর দিন";return;}if(!p){msg.innerText="❌ Password দিন";return;}try{var x=await pAuth2();await x.au.signInWithEmailAndPassword(x.auth,e,p);pShow(document.getElementById("pMobile").value.trim());}catch(err){msg.innerText="❌ মোবাইল নম্বর বা Password ভুল";}};window.logoutPatient=async function(){var x=await pAuth2();await x.au.signOut(x.auth);location.reload();};</script><h3>👨‍⚕️ Medicine Specialist</h3>
+<script>(function(){var box=document.getElementById("patientBox");var cb=box.querySelector('[onclick="createPatient()"]');var lb=box.querySelector('[onclick="loginPatient()"]');var p2=document.getElementById("pPass2");var pp=document.getElementById("pPass");var note=box.querySelector("p");var t=document.createElement("div");t.innerHTML='<button type="button" id="tabLogin">Login</button> <button type="button" id="tabCreate">Create Account</button>';box.insertBefore(t,box.firstChild);function mode(c){p2.style.display=c?"block":"none";cb.style.display=c?"block":"none";lb.style.display=c?"none":"block";pp.placeholder=c?"New Password":"Password";note.innerText=c?"নতুন রোগী হলে New Password আর Confirm Password একই লিখুন।":"আগের Account থাকলে মোবাইল নম্বর আর Password দিয়ে Login করুন।";document.getElementById("tabLogin").style.opacity=c?"0.5":"1";document.getElementById("tabCreate").style.opacity=c?"1":"0.5";document.getElementById("patientMsg").innerText="";}document.getElementById("tabLogin").onclick=function(){mode(false);};document.getElementById("tabCreate").onclick=function(){mode(true);};mode(false);})();</script><h4>Dr. Saumyajit Roy</h4>
+<p>Medicine Doctor</p>
+<button onclick="openBooking(this)">Book Appointment</button>
+</div>
+
+<div class="card"><h3>🔐 Admin</h3><div id="adminLoginBox"><input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPass" type="password" placeholder="Admin Password"><button onclick="adminLogin()">Admin Login</button></div><div id="adminPanel" style="display:none"><h4>ডাক্তার যোগ করুন</h4><input id="docName" placeholder="ডাক্তারের নাম"><input id="docDept" placeholder="বিভাগ, যেমন Medicine Specialist"><input id="docTime" placeholder="দিন আর সময়, যেমন রবিবার সকাল ১০টা"><button onclick="addDoctor()">ডাক্তার যোগ করুন</button><button onclick="adminLogout()">Admin Logout</button></div><p id="adminMsg"></p></div><div class="card">
+<script>(function(){var a=document.getElementById("adminEmail").closest(".card");var hs=document.querySelectorAll("h3");for(var i=0;i<hs.length;i++){if(hs[i].innerText.indexOf("Medicine Specialist")>-1){hs[i].parentNode.insertBefore(a,hs[i]);break;}}})();</script><div class="card"><h3>👩‍⚕️ G&O Specialist</h3>
+<h4>Dr. Antaj Ali</h4>
+<p>Gynaecology & Obstetrics</p>
+<button onclick="openBooking(this)">Book Appointment</button>
+</div>
+
+<div class="card">
+<h3>💊 Pharmacy</h3>
+<p>Allopathic Medicine Information</p>
+<button onclick="alert('Pharmacy service শীঘ্রই চালু হবে')">View Pharmacy</button>
+</div>
+
+<div class="card">
+<h3>🩸 Blood Collection</h3>
+<p>Blood Collection Service Information</p>
+</div>
+
+<div class="card">
+<h3>📞 Contact Us</h3>
+<p>Kainaat Health Care</p>
+<p>যোগাযোগের নম্বর শীঘ্রই যুক্ত হবে।</p>
+</div>
+<div class="card" id="bookingBox" style="display:none">
+<h3>📅 Book Appointment</h3>
+<p id="doctorName"></p>
+<input id="patientName" placeholder="রোগীর নাম" style="width:90%;padding:12px;margin:6px">
+<input id="patientPhone" placeholder="মোবাইল নম্বর" type="tel" style="width:90%;padding:12px;margin:6px">
+<input id="bookingDate" placeholder="তারিখ লিখুন (17/12/2026)" style="width:90%;padding:12px;margin:6px">
+<button onclick="submitBooking()">Confirm Booking</button>
+<p id="bookingMsg"></p>
+</div>
+</div>
+
+<footer>
+<p>© Kainaat Health Care</p>
+<p>Pharmacy & Doctor OPD</p>
+</footer>
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyB-sa8N7l-u0eXGar276R75opyJPAXmcRg",
+  authDomain: "kainaat-health-care.firebaseapp.com",
+  projectId: "kainaat-health-care",
+  storageBucket: "kainaat-health-care.firebasestorage.app",
+  messagingSenderId: "699368359594",
+  appId: "1:699368359594:web:1eb30e61e5373bf799b2d3"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+    let selectedDoctor = "";
+window.openBooking = function(btn) {
+  selectedDoctor = btn.parentElement.querySelector("h4").innerText;
+  document.getElementById("doctorName").innerText = selectedDoctor;
+  const box = document.getElementById("bookingBox");
+  box.style.display = "block";
+  box.scrollIntoView({behavior:"smooth"});
+};
+window.submitBooking = async function() {
+  const name = document.getElementById("patientName").value.trim();
+  const phone = document.getElementById("patientPhone").value.trim();
+  const date = document.getElementById("bookingDate").value;
+  const msg = document.getElementById("bookingMsg");
+  if (!name || !phone || !date) {
+    msg.innerText = "সব তথ্য দিন";
+    return;
+  }
+  msg.innerText = "বুকিং হচ্ছে...";
+  try {
+    const fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    const db = fs.getFirestore(app);
+    await fs.addDoc(fs.collection(db, "appointments"), {
+      doctor: selectedDoctor,
+      name: name,
+      phone: phone,
+      date: date,
+      createdAt: new Date().toISOString()
+    });
+    msg.innerText = "✅ বুকিং সফল হয়েছে";
+  } catch (e) {
+    msg.innerText = "❌ বুকিং হয়নি, আবার চেষ্টা করুন";
+  }
+};
+    let isAdmin=false;
+loadDoctors();
+async function loadDoctors(){
+ const fs=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+ const db=fs.getFirestore(app);
+ fs.onSnapshot(fs.collection(db,"doctors"),function(snap){
+  document.querySelectorAll(".card").forEach(function(c){const h=c.querySelector("h4");if(h&&!document.getElementById("doctorList").contains(c))c.style.display="none";});
+  const list=document.getElementById("doctorList");list.innerHTML="";
+  if(snap.empty){list.innerHTML='<div class="card"><h3>ডাক্তারের তালিকা শীঘ্রই আসছে</h3></div>';return;}
+  snap.forEach(function(d){const x=d.data();const div=document.createElement("div");div.className="card";
+   div.innerHTML="<h3>🩺 "+x.dept+"</h3><h4>"+x.name+"</h4><p>"+x.time+"</p>";
+   const b=document.createElement("button");b.innerText="Book Appointment";b.onclick=function(){openBooking(b);};div.appendChild(b);
+   if(isAdmin){const del=document.createElement("button");del.innerText="Delete Doctor";del.onclick=async function(){await fs.deleteDoc(fs.doc(db,"doctors",d.id));};div.appendChild(del);}
+   list.appendChild(div);});
+ });
+}
+window.adminLogin=async function(){
+ const msg=document.getElementById("adminMsg");
+ try{const au=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  await au.signInWithEmailAndPassword(au.getAuth(app),document.getElementById("adminEmail").value.trim(),document.getElementById("adminPass").value);
+  isAdmin=true;document.getElementById("adminLoginBox").style.display="none";document.getElementById("adminPanel").style.display="block";
+  msg.innerText="✅ Admin Login হয়েছে";loadDoctors();
+ }catch(e){msg.innerText="❌ Email বা Password ভুল "+e.code+"";}
+};
+window.adminLogout=async function(){
+ const au=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+ await au.signOut(au.getAuth(app));location.reload();
+};
+window.addDoctor=async function(){
+ const msg=document.getElementById("adminMsg");
+ const name=document.getElementById("docName").value.trim();
+ const dept=document.getElementById("docDept").value.trim();
+ const time=document.getElementById("docTime").value.trim();
+ if(!name||!dept||!time){msg.innerText="ডাক্তারের সব তথ্য দিন";return;}
+ try{const fs=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  await fs.addDoc(fs.collection(fs.getFirestore(app),"doctors"),{name:name,dept:dept,time:time});
+  msg.innerText="✅ ডাক্তার যোগ হয়েছে";
+  document.getElementById("docName").value="";document.getElementById("docDept").value="";document.getElementById("docTime").value="";
+ }catch(e){msg.innerText="❌ ডাক্তার যোগ হয়নি";}
+};
+
+    let otpConfirm=null;
+window.sendOTP=async function(){
+ const msg=document.getElementById("patientMsg");
+ let mobile=document.getElementById("patientMobile").value.trim();
+ if(mobile.length===10)mobile="+91"+mobile;
+ if(mobile.length<12){msg.innerText="সঠিক মোবাইল নম্বর দিন";return;}
+ msg.innerText="OTP পাঠানো হচ্ছে...";
+ try{const au=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  if(!window.recaptchaVerifier){window.recaptchaVerifier=new au.RecaptchaVerifier(au.getAuth(app),"recaptcha",{size:"invisible"});}
+  otpConfirm=await au.signInWithPhoneNumber(au.getAuth(app),mobile,window.recaptchaVerifier);
+  document.getElementById("otpBox").style.display="block";
+  msg.innerText="✅ OTP পাঠানো হয়েছে";
+ }catch(e){msg.innerText="❌ OTP পাঠানো যায়নি: "+e.code+"";}
+};
+window.verifyOTP=async function(){
+ const msg=document.getElementById("patientMsg");
+ const code=document.getElementById("patientOTP").value.trim();
+ if(!otpConfirm||!code){msg.innerText="OTP লিখুন";return;}
+ try{const result=await otpConfirm.confirm(code);
+  document.getElementById("patientLogin").style.display="none";
+  document.getElementById("patientPanel").style.display="block";
+  document.getElementById("patientInfo").innerText="✅ Login হয়েছে: "+result.user.phoneNumber;
+  msg.innerText="";
+ }catch(e){msg.innerText="❌ OTP ভুল হয়েছে";}
+};
+window.patientLogout=async function(){
+ const au=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+ await au.signOut(au.getAuth(app));location.reload();
+};
+    </script>
+</body>
+</html>
