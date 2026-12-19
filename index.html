@@ -1,40 +1,58 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kainaat Health Care</title><style>body{font-family:sans-serif;margin:0;background:#eef7f1;color:#123}header{background:#0b4f3a;color:#fff;padding:22px;text-align:center}main{padding:14px;max-width:620px;margin:auto}.card{background:#fff;padding:17px;margin:13px 0;border-radius:16px;box-shadow:0 2px 8px #0002}button{background:#0b4f3a;color:#fff;border:0;padding:13px;border-radius:10px;font-size:16px;margin:6px 0;width:100%}input,textarea{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border:1px solid #aaa;border-radius:8px;font-size:16px}.hide{display:none}.del{background:#b00020}img{max-width:100%}</style></head><body>
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kainaat Health Care</title><style>
+body{font-family:sans-serif;margin:0;background:#eef7f1;color:#123}header{background:#0b4f3a;color:#fff;padding:22px;text-align:center}main{padding:14px;max-width:620px;margin:auto}.card{background:#fff;padding:17px;margin:13px 0;border-radius:16px;box-shadow:0 2px 8px #0002}button{background:#0b4f3a;color:#fff;border:0;padding:13px;border-radius:10px;font-size:16px;margin:6px 0;width:100%}button:disabled{background:#999}input,textarea{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border:1px solid #aaa;border-radius:8px;font-size:16px}.hide{display:none}.del{background:#b00020}img{max-width:100%}.over{border:3px solid #d50000!important;background:#ffe5e5!important;color:#b00020!important;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.folder{background:#fff;border-radius:18px;padding:26px 8px;text-align:center;box-shadow:0 2px 8px #0002;font-size:17px;font-weight:bold;color:#123}.folder .icon{font-size:44px;display:block;margin-bottom:10px}.folder:active{background:#d9f0e2}
+</style></head><body>
 <header><h1>Kainaat Health Care</h1><p>Pharmacy | Doctor Chamber | Blood Collection Centre</p></header><main>
+
 <section id="home" class="card"><button onclick="show('patientLogin')">রোগীর Login</button><button onclick="show('adminLogin')">Admin Login</button></section>
 
-<section id="patientLogin" class="card hide"><h2>রোগীর Login</h2><p>Mobile Number দাও, OTP আসবে। OTP দিলেই Login হবে।</p><input id="loginMobile" type="tel" maxlength="10" placeholder="10 সংখ্যার Mobile Number"><button onclick="sendOtp()">OTP পাঠাও</button><div id="otpBox" class="hide"><input id="otpInput" type="number" placeholder="OTP দাও"><button onclick="verifyOtp()">OTP দিয়ে Login করো</button></div><p id="otpMsg"></p><button onclick="show('home')">পিছনে যাও</button></section>
+<section id="patientLogin" class="card hide"><h2>রোগীর Login</h2><p>Mobile Number দাও, OTP আসবে। OTP দিলেই Login হবে।</p><input id="loginMobile" type="tel" maxlength="10" placeholder="10 সংখ্যার Mobile Number"><button onclick="sendOtp()">OTP পাঠাও</button><div id="otpBox" class="hide"><input id="otpInput" type="number" placeholder="OTP দাও"><button onclick="verifyOtp()">OTP দিয়ে Login করো</button></div><p id="otpMsg"></p></section>
 
-<section id="patient" class="hide">
-<div class="card"><h2>Doctor List</h2><div id="doctors"></div></div>
-<div class="card"><h2>🩸 Blood Test Booking</h2><p id="bloodText"></p><input id="bname" placeholder="রোগীর নাম"><input id="bmobile" placeholder="Contact Number"><input id="btest" placeholder="কোন Blood Test?"><label>রক্ত দেওয়ার Time</label><input id="btime" type="datetime-local"><button onclick="bloodBook()">Blood Test Booking করো</button></div>
-<div class="card"><h2>💊 Pharmacy</h2><p id="pharmacyText"></p></div>
-<div class="card"><h2>টাকা ফেরত / Refund</h2><p id="refundText"></p><div id="callBox"></div></div>
-<div class="card"><h2>Help</h2><p id="helpText"></p><button onclick="show('home')">পিছনে যাও</button></div>
-</section>
+<section id="dashboard" class="hide"><h2>Dashboard</h2><div class="grid">
+<div class="folder" onclick="show('doctorsPage')"><span class="icon">🩺</span>Doctor List</div>
+<div class="folder" onclick="show('pharmacyPage')"><span class="icon">💊</span>Pharmacy</div>
+<div class="folder" onclick="show('bloodPage')"><span class="icon">🩸</span>Blood Collection</div>
+<div class="folder" onclick="show('helpPage')"><span class="icon">❓</span>Help</div>
+</div></section>
+
+<section id="doctorsPage" class="hide"><div class="card"><h2>Doctor List</h2><div id="doctors"></div></div></section>
+<section id="pharmacyPage" class="hide"><div class="card"><h2>💊 Pharmacy</h2><p id="pharmacyText"></p></div></section>
+<section id="bloodPage" class="hide"><div class="card"><h2>🩸 Blood Test Booking</h2><p id="bloodText"></p><input id="bname" placeholder="রোগীর নাম"><input id="bmobile" placeholder="Contact Number"><input id="btest" placeholder="কোন Blood Test?"><label>রক্ত দেওয়ার Time</label><input id="btime" type="datetime-local"><button onclick="bloodBook()">Blood Test Booking করো</button></div></section>
+<section id="helpPage" class="hide"><div class="card"><h2>Help</h2><p id="helpText"></p></div><div class="card"><h2>টাকা ফেরত / Refund</h2><p id="refundText"></p><div id="callBox"></div></div></section>
 
 <section id="book" class="card hide"><h2 id="bookTitle"></h2><p id="feeText"></p>
 <input id="pname" placeholder="রোগীর নাম"><input id="pmobile" placeholder="Contact Number">
 <label>Booking-এর Time</label><input id="ptime" type="datetime-local">
-<label>Advance Payment Amount (₹100-এর উপরে)</label><input id="pamount" type="number" placeholder="যেমন 100 / 200 / পুরো Fee">
+<label>Advance Payment Amount (₹100-এর উপরে)</label><input id="pamount" type="number" placeholder="যেমন 150 / 200 / পুরো Fee" oninput="checkAmount()"><p id="amountMsg" style="color:#b00020;font-weight:bold"></p>
 <p id="refundText2"></p><div id="payBox"></div>
 <button onclick="pay()">Payment করো (যেকোনো UPI App)</button>
-<button onclick="confirmBook()">Payment হয়েছে, Booking Confirm করো</button>
-<p id="result"></p><button onclick="show('patient')">পিছনে যাও</button></section>
+<div id="utrBox" class="hide"><label>Payment-এর পর UPI Transaction ID / UTR নম্বর দাও</label><input id="putr" placeholder="Transaction ID / UTR"></div>
+<button id="confirmBtn" onclick="confirmBook()" disabled>আগে Payment করো, তারপর Booking Confirm হবে</button>
+<p id="result"></p></section>
 
-<section id="adminLogin" class="card hide"><h2>Admin Login</h2><input id="apass" type="password" placeholder="Password"><button onclick="adminLoginFn()">Login</button><button onclick="show('home')">পিছনে যাও</button></section>
+<section id="adminLogin" class="card hide"><h2>Admin Login</h2><input id="apass" type="password" placeholder="Password"><button onclick="adminLoginFn()">Login</button></section>
 
-<section id="admin" class="hide">
-<div class="card"><h2>Admin Panel</h2>
-<h3>Doctor Add / Change</h3><input id="dname" placeholder="Doctor-এর নাম"><input id="dspec" placeholder="কীসের Doctor"><input id="dtime" placeholder="Time, যেমন Mon-Fri 4PM-6PM"><input id="dfee" type="number" placeholder="Fee"><button onclick="addDoctor()">Doctor Add করো</button><div id="adminDoctors"></div></div>
-<div class="card"><h3>Help / Contact Settings</h3><input id="sphone" placeholder="Contact Number"><input id="semail" placeholder="Email ID">
-<h3>Payment Settings</h3><input id="supi" placeholder="UPI ID"><input id="spaynum" placeholder="Payment Number"><label>Scanner-এর ছবি</label><input id="sscanner" type="file" accept="image/*">
+<section id="adminDash" class="hide"><h2>Admin Dashboard</h2><div class="grid">
+<div class="folder" onclick="show('adminDoctorsPage')"><span class="icon">🩺</span>Doctor Add / Change</div>
+<div class="folder" onclick="openBookings('today')"><span class="icon">📅</span>আজকের Booking</div>
+<div class="folder" onclick="openBookings('upcoming')"><span class="icon">⏭️</span>Upcoming Booking</div>
+<div class="folder" onclick="openBookings('history')"><span class="icon">🕘</span>History</div>
+<div class="folder" onclick="show('adminSettingsPage')"><span class="icon">⚙️</span>Settings</div>
+</div></section>
+
+<section id="adminDoctorsPage" class="hide"><div class="card"><h2>Doctor Add / Change</h2><input id="dname" placeholder="Doctor-এর নাম"><input id="dspec" placeholder="কীসের Doctor"><input id="dtime" placeholder="Time, যেমন Mon-Fri 4PM-6PM"><input id="dfee" type="number" placeholder="Fee"><button onclick="addDoctor()">Doctor Add করো</button><div id="adminDoctors"></div></div></section>
+
+<section id="adminBookingsPage" class="hide"><div class="card"><h2 id="bookingsTitle"></h2><div id="bookings"></div></div></section>
+
+<section id="adminSettingsPage" class="hide"><div class="card"><h2>Settings</h2>
+<h3>Help / Contact</h3><input id="sphone" placeholder="Contact Number"><input id="semail" placeholder="Email ID">
+<h3>Payment</h3><input id="supi" placeholder="UPI ID"><input id="spaynum" placeholder="Payment Number"><label>Scanner-এর ছবি</label><input id="sscanner" type="file" accept="image/*">
 <h3>Pharmacy লেখা</h3><textarea id="spharmacy"></textarea>
 <h3>Blood Test লেখা</h3><textarea id="sblood"></textarea>
 <h3>Refund-এর লেখা</h3><textarea id="srefund"></textarea>
 <h3>Admin Password Change</h3><input id="snewpass" placeholder="নতুন Password (না বদলালে ফাঁকা রাখো)">
-<button onclick="saveSettings()">সব Save করো</button></div>
-<div class="card"><h3>রোগীর সব Booking</h3><div id="bookings"></div><button onclick="show('home')">Logout</button></div>
-</section>
+<button onclick="saveSettings()">সব Save করো</button></div></section>
+
 </main><script>
 let D=JSON.parse(localStorage.khc_doctors||'[{"name":"Dr. SM ISHA","spec":"General Physician","time":"Monday to Friday 4 PM to 6 PM","fee":300}]');
 let B=JSON.parse(localStorage.khc_bookings||'[]');
@@ -42,29 +60,40 @@ let S=JSON.parse(localStorage.khc_settings||'{}');
 S.pharmacy=S.pharmacy||'এখানে সব medicine পাওয়া যায়।';
 S.refund=S.refund||'Payment করার পর যদি doctor দেখাতে আসতে না পারেন, তাহলে আমাদের phone করে জানাবেন যে আসতে পারবেন না। তাহলে advance payment করা টাকাটা সঙ্গে সঙ্গে আপনার account-এ ফেরত দেওয়া হবে, অথবা আপনি এসে টাকাটা নিয়ে যেতে পারবেন। আপনার যেটা ভালো মনে হবে, সেটাই করতে পারবেন।';
 S.blood=S.blood||'সব রকম blood test-এর জন্য রক্ত collection করে Kolkata ও আরও ভালো জায়গায় পরীক্ষা করে নিয়ে আসা হয়। বাড়ি থেকে রক্ত সংগ্রহ করা হয়।';
-let sel=0,generatedOtp='',loggedMobile=localStorage.khc_logged_mobile||'';
+let sel=0,generatedOtp='',loggedMobile=localStorage.khc_logged_mobile||'',current='home',bookingFilter='today';
 function save(){localStorage.khc_doctors=JSON.stringify(D);localStorage.khc_bookings=JSON.stringify(B);localStorage.khc_settings=JSON.stringify(S)}
-function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById(id).classList.remove('hide');render()}
+function display(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById(id).classList.remove('hide');current=id;render()}
+function show(id){if(id!==current)history.pushState({page:current},'');display(id)}
+history.replaceState({page:'home'},'');
+window.onpopstate=function(e){display((e.state&&e.state.page)||'home')};
+function todayStr(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nowLocal(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 function render(){
  pharmacyText.innerText=S.pharmacy;bloodText.innerText=S.blood;refundText.innerText=S.refund;refundText2.innerText=S.refund;callBox.innerHTML=S.phone?`<a href="tel:${S.phone}"><button>📞 Phone করে জানান: ${S.phone}</button></a>`:'';
  helpText.innerHTML='Contact Number: '+(S.phone||'Admin থেকে যোগ করুন')+'<br>Email: '+(S.email||'Admin থেকে যোগ করুন');
  doctors.innerHTML=D.map((d,i)=>`<div class="card"><b>${d.name}</b><br>${d.spec}<br>${d.time}<br>Fee: ₹${d.fee}<button onclick="sel=${i};openBook()">Book Appointment</button></div>`).join('')||'কোনো Doctor নেই';
  adminDoctors.innerHTML=D.map((d,i)=>`<div class="card"><input value="${d.name}" onchange="D[${i}].name=this.value;save()"><input value="${d.spec}" onchange="D[${i}].spec=this.value;save()"><input value="${d.time}" onchange="D[${i}].time=this.value;save()"><input type="number" value="${d.fee}" onchange="D[${i}].fee=+this.value;save();render()"><button class="del" onclick="D.splice(${i},1);save();render()">Doctor Delete</button></div>`).join('');
- bookings.innerHTML=B.map(b=>`<div class="card"><b>Serial ${b.serial}</b><br>${b.name}<br>Contact: ${b.mobile}<br>${b.type}<br>Time: ${b.time||''}<br>Payment: ₹${b.paid||0} / Fee ₹${b.fee||0}</div>`).join('')||'কোনো Booking নেই';
+ let t=todayStr(),list=B.filter(b=>{let d=(b.time||'').slice(0,10);return bookingFilter=='today'?d==t:bookingFilter=='upcoming'?d>t:d<t});
+ bookingsTitle.innerText=bookingFilter=='today'?'📅 আজকের Booking':bookingFilter=='upcoming'?'⏭️ Upcoming Booking':'🕘 History';
+ bookings.innerHTML=list.map(b=>`<div class="card"><b>Serial ${b.serial}</b><br>${b.name}<br>Contact: ${b.mobile}<br>${b.type}<br>Time: ${(b.time||'').replace('T',' ')}<br>Payment: ₹${b.paid||0} / Fee ₹${b.fee||0}${b.utr?'<br>UTR: '+b.utr:''}</div>`).join('')||'কোনো Booking নেই';
+ ptime.min=nowLocal();btime.min=nowLocal();
  if(loggedMobile){pmobile.value=loggedMobile;bmobile.value=loggedMobile} sphone.value=S.phone||'';semail.value=S.email||'';supi.value=S.upi||'';spaynum.value=S.paynum||'';spharmacy.value=S.pharmacy;sblood.value=S.blood;srefund.value=S.refund;
 }
-function openBook(){let d=D[sel];bookTitle.innerText=d.name+' - '+d.spec;feeText.innerText=d.time+' | Fee: ₹'+d.fee;pamount.value=d.fee;
+function openBookings(f){bookingFilter=f;show('adminBookingsPage')}
+function checkAmount(){let a=+pamount.value,f=+D[sel].fee;if(a>f){pamount.classList.add('over');amountMsg.innerText='⚠️ Doctor-এর Fee ₹'+f+'। তার বেশি amount দেওয়া যাবে না।'}else{pamount.classList.remove('over');amountMsg.innerText=''}}
+function openBook(){let d=D[sel];bookTitle.innerText=d.name+' - '+d.spec;feeText.innerText=d.time+' | Fee: ₹'+d.fee;pamount.value=d.fee;ptime.value='';putr.value='';utrBox.classList.add('hide');confirmBtn.disabled=true;confirmBtn.innerText='আগে Payment করো, তারপর Booking Confirm হবে';result.innerHTML='';
  payBox.innerHTML=(S.scanner?`<p>Scanner:</p><img src="${S.scanner}">`:'')+(S.paynum?`<p>Payment Number: ${S.paynum}</p>`:'')+(S.upi?`<p>UPI ID: ${S.upi}</p>`:'<p>Payment-এর তথ্য Admin থেকে যোগ করা হয়নি</p>');
- show('book')}
-function validAmount(){let a=+pamount.value,f=+D[sel].fee;if(a<=100){alert('Payment ₹100-এর উপরে হতে হবে');return 0}if(a>f){alert('Payment Fee ₹'+f+'-এর বেশি হবে না');return 0}return a}
-function pay(){let a=validAmount();if(!a)return;if(!S.upi)return alert('Admin থেকে আগে UPI ID যোগ করো');location.href='upi://pay?pa='+encodeURIComponent(S.upi)+'&pn=Kainaat%20Health%20Care&am='+a+'&cu=INR'}
-function confirmBook(){let a=validAmount();if(!a)return;if(!pname.value||!pmobile.value||!ptime.value)return alert('নাম, Contact Number আর Time দাও');let serial=B.length+1;B.push({serial,name:pname.value,mobile:pmobile.value,type:'Doctor: '+D[sel].name,time:ptime.value,paid:a,fee:D[sel].fee});save();result.innerHTML='✅ Booking Successful<br>Serial No: '+serial+'<br>Payment: ₹'+a+' / Fee ₹'+D[sel].fee;render()}
-function bloodBook(){if(!bname.value||!bmobile.value||!btest.value||!btime.value)return alert('নাম, Contact, Test আর Time দাও');let serial=B.length+1;B.push({serial,name:bname.value,mobile:bmobile.value,type:'Blood Test: '+btest.value,time:btime.value,paid:0,fee:0});save();alert('✅ Blood Test Booking Successful, Serial: '+serial)}
-function adminLoginFn(){if(apass.value==(S.pass||'admin123'))show('admin');else alert('ভুল Password')}
+ show('book');checkAmount()}
+function validAmount(){let a=+pamount.value,f=+D[sel].fee;checkAmount();if(a<=100){alert('Payment ₹100-এর উপরে হতে হবে');return 0}if(a>f){alert('Payment Fee ₹'+f+'-এর বেশি হবে না');return 0}return a}
+function validTime(v){if(!v)return false;if(new Date(v)<new Date()){alert('আগের date / time দেওয়া যাবে না। আজকের বা পরের date দাও।');return false}return true}
+function pay(){let a=validAmount();if(!a)return;if(!validTime(ptime.value))return;if(!S.upi)return alert('Admin থেকে আগে UPI ID যোগ করো');utrBox.classList.remove('hide');confirmBtn.disabled=false;confirmBtn.innerText='Payment হয়েছে, Booking Confirm করো';location.href='upi://pay?pa='+encodeURIComponent(S.upi)+'&pn=Kainaat%20Health%20Care&am='+a+'&cu=INR'}
+function confirmBook(){let a=validAmount();if(!a)return;if(!pname.value||!pmobile.value||!ptime.value)return alert('নাম, Contact Number আর Time দাও');if(!validTime(ptime.value))return;if(putr.value.trim().length<6)return alert('Payment-এর Transaction ID / UTR নম্বর দাও, না হলে Booking Confirm হবে না');let serial=B.length+1;B.push({serial,name:pname.value,mobile:pmobile.value,type:'Doctor: '+D[sel].name,time:ptime.value,paid:a,fee:D[sel].fee,utr:putr.value.trim()});save();result.innerHTML='✅ Booking Successful<br>Serial No: '+serial+'<br>Payment: ₹'+a+' / Fee ₹'+D[sel].fee;render()}
+function bloodBook(){if(!bname.value||!bmobile.value||!btest.value||!btime.value)return alert('নাম, Contact, Test আর Time দাও');if(!validTime(btime.value))return;let serial=B.length+1;B.push({serial,name:bname.value,mobile:bmobile.value,type:'Blood Test: '+btest.value,time:btime.value,paid:0,fee:0});save();alert('✅ Blood Test Booking Successful, Serial: '+serial)}
+function adminLoginFn(){if(apass.value==(S.pass||'admin123'))show('adminDash');else alert('ভুল Password')}
 function addDoctor(){if(!dname.value)return alert('Doctor-এর নাম দাও');D.push({name:dname.value,spec:dspec.value,time:dtime.value,fee:+dfee.value||0});save();render()}
 function saveSettings(){S.phone=sphone.value;S.email=semail.value;S.upi=supi.value;S.paynum=spaynum.value;S.pharmacy=spharmacy.value;S.blood=sblood.value;S.refund=srefund.value;if(snewpass.value)S.pass=snewpass.value;
  let f=sscanner.files[0];if(f){let r=new FileReader();r.onload=()=>{S.scanner=r.result;save();render();alert('সব Save হয়েছে')};r.readAsDataURL(f)}else{save();render();alert('সব Save হয়েছে')}}
 function sendOtp(){let m=loginMobile.value.trim();if(!/^[6-9][0-9]{9}$/.test(m))return alert('ঠিক 10 সংখ্যার Mobile Number দাও');generatedOtp=''+Math.floor(100000+Math.random()*900000);otpBox.classList.remove('hide');otpMsg.innerHTML='Test OTP: <b>'+generatedOtp+'</b><br>আসল SMS OTP-র জন্য Firebase / SMS service যোগ করতে হবে।'}
-function verifyOtp(){if(otpInput.value!=generatedOtp)return alert('ভুল OTP');loggedMobile=loginMobile.value.trim();localStorage.khc_logged_mobile=loggedMobile;pmobile.value=loggedMobile;bmobile.value=loggedMobile;alert('✅ Login Successful');show('patient')}
+function verifyOtp(){if(otpInput.value!=generatedOtp)return alert('ভুল OTP');loggedMobile=loginMobile.value.trim();localStorage.khc_logged_mobile=loggedMobile;pmobile.value=loggedMobile;bmobile.value=loggedMobile;alert('✅ Login Successful');show('dashboard')}
 render();
 </script></body></html>
