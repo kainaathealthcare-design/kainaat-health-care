@@ -60,8 +60,7 @@ jobs:
           """
               code = code.rstrip()
               assert code.endswith('}')
-              code = code[:code.rfind('}')] + method + '}
-'
+              code = code[:code.rfind('}')] + method + '}\n'
               open(path,'w').write(code)
           print('icon and back button done:', path)
           PY
