@@ -26,6 +26,45 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+      - name: Back button and app icon
+        run: |
+          pip install pillow -q
+          python3 - <<'PY'
+          import glob, os, shutil
+          from PIL import Image
+          # App icon: logo diye sob size banano
+          icon = Image.open('icon-512.png').convert('RGB')
+          sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          for name, size in sizes.items():
+              folder = f'android/app/src/main/res/mipmap-{name}'
+              os.makedirs(folder, exist_ok=True)
+              img = icon.resize((size,size), Image.LANCZOS)
+              img.save(f'{folder}/ic_launcher.png')
+              img.save(f'{folder}/ic_launcher_round.png')
+              img.save(f'{folder}/ic_launcher_foreground.png')
+          shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True)
+          # Back button: ager page-e firbe
+          files = glob.glob('android/app/src/main/java/**/MainActivity.java', recursive=True)
+          path = files[0]
+          code = open(path).read()
+          if 'onBackPressed' not in code:
+              method = """
+              @Override
+              public void onBackPressed() {
+                  if (getBridge() != null && getBridge().getWebView() != null && getBridge().getWebView().canGoBack()) {
+                      getBridge().getWebView().goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          """
+              code = code.rstrip()
+              assert code.endswith('}')
+              code = code[:code.rfind('}')] + method + '}
+'
+              open(path,'w').write(code)
+          print('icon and back button done:', path)
+          PY
       - name: Build APK
         run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
