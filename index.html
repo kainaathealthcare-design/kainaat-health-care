@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kainaat Health Care</title><style>
 body{font-family:sans-serif;margin:0;background:#eef7f1;color:#123}header{background:#0b4f3a;color:#fff;padding:22px;text-align:center}main{padding:14px;max-width:620px;margin:auto}.card{background:#fff;padding:17px;margin:13px 0;border-radius:16px;box-shadow:0 2px 8px #0002}button{background:#0b4f3a;color:#fff;border:0;padding:13px;border-radius:10px;font-size:16px;margin:6px 0;width:100%}button:disabled{background:#999}input,textarea{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border:1px solid #aaa;border-radius:8px;font-size:16px}.hide{display:none}.del{background:#b00020}img{max-width:100%}.over{border:3px solid #d50000!important;background:#ffe5e5!important;color:#b00020!important;font-weight:bold}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.folder{background:#fff;border-radius:18px;padding:26px 8px;text-align:center;box-shadow:0 2px 8px #0002;font-size:17px;font-weight:bold;color:#123}.folder .icon{font-size:44px;display:block;margin-bottom:10px}.folder:active{background:#d9f0e2}
-.over{border:2px solid #d32f2f!important;background:#ffebee!important}.note{background:#fff8e1;border:1px solid #f0c040;padding:12px;border-radius:10px;font-weight:bold}.okbox{background:#e8f5e9;border:1px solid #43a047;padding:14px;border-radius:10px;line-height:1.7}.shot{max-width:100%;border-radius:10px;margin:8px 0}#homeSlider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border-radius:16px;margin:14px 0}#homeSlider img{min-width:100%;height:220px;object-fit:cover;border-radius:16px;scroll-snap-align:start}#photoView{position:fixed;inset:0;background:#000e;z-index:200;display:flex;align-items:center;justify-content:center}#photoView img{max-width:96%;max-height:92%;border-radius:12px}.centreInfo{line-height:1.9;font-size:17px}#photoView.hide{display:none!important}.allDoc{background:linear-gradient(90deg,#1d4ed8,#059669);color:#fff;font-size:20px;font-weight:bold;border-radius:16px;padding:18px;margin:14px 0;cursor:pointer}
+.over{border:2px solid #d32f2f!important;background:#ffebee!important}.note{background:#fff8e1;border:1px solid #f0c040;padding:12px;border-radius:10px;font-weight:bold}.okbox{background:#e8f5e9;border:1px solid #43a047;padding:14px;border-radius:10px;line-height:1.7}.shot{max-width:100%;border-radius:10px;margin:8px 0}.thumb{width:90px;height:90px;object-fit:cover;border-radius:10px;border:2px solid #93c5fd;cursor:pointer;vertical-align:middle}#shotView{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column}#shotView img{max-width:96%;max-height:86%;border-radius:8px}#shotView button{width:auto;padding:10px 28px;margin-top:12px}#homeSlider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border-radius:16px;margin:14px 0}#homeSlider img{min-width:100%;height:220px;object-fit:cover;border-radius:16px;scroll-snap-align:start}#photoView{position:fixed;inset:0;background:#000e;z-index:200;display:flex;align-items:center;justify-content:center}#photoView img{max-width:96%;max-height:92%;border-radius:12px}.centreInfo{line-height:1.9;font-size:17px}#photoView.hide{display:none!important}.allDoc{background:linear-gradient(90deg,#1d4ed8,#059669);color:#fff;font-size:20px;font-weight:bold;border-radius:16px;padding:18px;margin:14px 0;cursor:pointer}
 .deptGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#fff;border-radius:16px;padding:16px 8px;margin:14px 0}
 .dept{text-align:center;cursor:pointer;font-size:14px;font-weight:bold;color:#123}
 .dept .dic{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:0 auto 6px;background:#ede9fe;border-radius:16px;font-size:30px}
@@ -179,7 +179,8 @@ header:before{display:none}
 <div class="folder" onclick="show('adminSettingsPage')"><span class="icon">⚙️</span>Settings</div>
 </div></section>
 
-<section id="adminDoctorMenu" class="hide"><h2>Doctor Booking</h2><div class="grid">
+<section id="adminDoctorMenu" class="hide"><h2>Doctor Booking</h2><p>কোন Doctor-এর booking দেখবে, তার নামে click করো:</p><div id="adminDocList"></div></section>
+<section id="adminDoctorFilter" class="hide"><h2 id="adminDocTitle"></h2><div class="grid">
 <div class="folder" onclick="openBookings('doctor','today')"><span class="icon">📅</span>আজকের Booking</div>
 <div class="folder" onclick="openBookings('doctor','upcoming')"><span class="icon">⏭️</span>Upcoming Booking</div>
 <div class="folder" onclick="openBookings('doctor','history')"><span class="icon">🕘</span>History</div>
@@ -191,7 +192,7 @@ header:before{display:none}
 </div></section>
 <section id="adminDoctorsPage" class="hide"><div class="card"><h2>Doctor Add / Change</h2><input id="dname" placeholder="Doctor-এর নাম"><input id="dspec" placeholder="কীসের Doctor"><textarea id="dtreat" rows="2" placeholder="কী কী Treatment করে"></textarea><input id="dduty" placeholder="কোথায় Duty করে"><input id="dreg" placeholder="Registration Number"><textarea id="dtime" rows="3" placeholder="Time লেখো, প্রতিদিন আলাদা লাইনে&#10;যেমন:&#10;MONDAY 11AM - 1PM&#10;SUNDAY 9AM"></textarea><input id="dfee" type="number" placeholder="Fee"><label>Doctor-এর Photo</label><input id="dphoto" type="file" accept="image/*"><label>কোন Folder-এ যাবে</label><select id="dfolder"></select><button onclick="addDoctor()">Doctor Add করো</button><div id="adminDoctors"></div></div></section>
 
-<section id="adminBookingsPage" class="hide"><div class="card"><h2 id="bookingsTitle"></h2><div id="bookings"></div></div></section>
+<section id="adminBookingsPage" class="hide"><div class="card"><h2 id="bookingsTitle"></h2><div id="shotBtns"></div><div id="bookings"></div></div></section>
 
 <section id="adminSettingsPage" class="hide"><div class="card"><h2>Settings</h2>
 <h3>Centre-এর তথ্য</h3><input id="scentre" placeholder="Centre-এর নাম"><input id="sphone" placeholder="Contact Number"><input id="semail" placeholder="Email ID"><textarea id="saddress" placeholder="Centre-এর ঠিকানা"></textarea><h3>Booking করতে সমস্যা হলে (Call Number)</h3><input id="shelpnum" placeholder="Mobile Number"><h3>Doctor Folder</h3><input id="newFolder" placeholder="নতুন Folder-এর নাম, যেমন: চোখ"><button onclick="addFolder()">Folder Add করো</button><div id="adminFolders"></div><h3>Centre-এর ছবি</h3><input id="sphotos" type="file" accept="image/*" multiple onchange="uploadPhotos(this)"><div id="adminPhotos"></div>
@@ -212,7 +213,7 @@ S.folders=S.folders||[{n:'ফিজিশিয়ান',i:'🩺'},{n:'ত্�
 S.phone=S.phone||'8927962611';S.email=S.email||'kainaathealthcare@gmail.com';S.address=S.address||'Kainaat Health Care, Main Road, Near Bus Stand<br>West Bengal - 732101';S.pharmacy=S.pharmacy||'এখানে সব medicine পাওয়া যায়।';
 S.refund=S.refund||'Payment করার পর যদি doctor দেখাতে আসতে না পারেন, তাহলে আমাদের phone করে জানাবেন যে আসতে পারবেন না। তাহলে advance payment করা টাকাটা সঙ্গে সঙ্গে আপনার account-এ ফেরত দেওয়া হবে, অথবা আপনি এসে টাকাটা নিয়ে যেতে পারবেন। আপনার যেটা ভালো মনে হবে, সেটাই করতে পারবেন।';
 S.blood=S.blood||'সব রকম blood test-এর জন্য রক্ত collection করে Kolkata ও আরও ভালো জায়গায় পরীক্ষা করে নিয়ে আসা হয়। বাড়ি থেকে রক্ত সংগ্রহ করা হয়।';
-let sel=0,generatedOtp='',loggedMobile=localStorage.khc_logged_mobile||'',current='home',bookingFilter='today',bookingKind='doctor';
+let sel=0,generatedOtp='',loggedMobile=localStorage.khc_logged_mobile||'',current='home',bookingFilter='today',bookingKind='doctor',bookingDoctor='';
 function save(){try{localStorage.khc_doctors=JSON.stringify(D);localStorage.khc_bookings=JSON.stringify(B);localStorage.khc_settings=JSON.stringify(S);return true}catch(e){alert('⚠️ Phone-এর জায়গা ভরে গেছে, ছবি save হলো না। কিছু ছবি delete করে আবার দাও।');return false}}
 function display(id){if(id=='bloodPage'&&bloodSubmitted)resetBlood();document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById(id).classList.remove('hide');current=id;render()}
 let navStack=[];
@@ -226,7 +227,8 @@ function todayStr(){let d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function nowLocal(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function docLines(d){let L=[];if(d.spec)L.push(esc(d.spec));if(d.treat)L.push('<b style="color:#0b4f3a">Treatment: '+esc(d.treat)+'</b>');if(d.duty)L.push('Duty: '+esc(d.duty));if(d.reg)L.push('Reg. No: '+esc(d.reg));if(d.time)L.push(esc(d.time).replace(/\n/g,'<br>'));L.push('Fee: ₹'+d.fee);return L.join('<br>')}
-function bookingHtml(b,i,admin){let st=b.status=='confirmed'?'<b style="color:#0b4f3a">✅ Booking Confirm হয়েছে</b>':'<b style="color:#e65100">⏳ Payment Check চলছে, এখনো Confirm হয়নি</b>';let isBlood=(b.type||'').startsWith('Blood');let h='<div class="card">'+((admin||!isBlood)?'<b>Serial: '+b.serial+'</b><br>':'')+esc(b.name)+' ('+esc(b.mobile)+')<br>'+esc(b.type)+'<br>Date: '+esc(b.date||b.time||'')+(b.paid?'<br>Payment: ₹'+b.paid+' / Fee ₹'+b.fee:'')+'<br>'+st;if(b.shot)h+='<br><img class="shot" src="'+b.shot+'">';if(b.photo)h+='<br><img class="shot" src="'+b.photo+'">';if(admin&&b.status!='confirmed')h+='<button onclick="confirmBooking('+i+')">Payment দেখেছি, Booking Confirm করো</button>';return h+'</div>'}
+function bookingHtml(b,i,admin){let st=b.status=='confirmed'?'<b style="color:#0b4f3a">✅ Booking Confirm হয়েছে</b>':'<b style="color:#e65100">⏳ Payment Check চলছে, এখনো Confirm হয়নি</b>';let isBlood=(b.type||'').startsWith('Blood');let h='<div class="card">'+((admin||!isBlood)?'<b>Serial: '+b.serial+'</b><br>':'')+esc(b.name)+' ('+esc(b.mobile)+')<br>'+esc(b.type)+'<br>Date: '+esc(b.date||b.time||'')+(b.paid?'<br>Payment: ₹'+b.paid+' / Fee ₹'+b.fee:'')+'<br>'+st;if(b.shot)h+='<br><img class="thumb" src="'+b.shot+'" onclick="openShot('+i+',\'shot\')"> <b style="color:#1d4ed8">Payment Screenshot<br>বড় দেখতে ছবিতে click করো 👆</b>';
+ if(b.photo)h+='<br><img class="thumb" src="'+b.photo+'" onclick="openShot('+i+',\'photo\')"> <b style="color:#1d4ed8">Prescription / Test-এর ছবি<br>বড় দেখতে ছবিতে click করো 👆</b>';if(admin&&b.status!='confirmed')h+='<button onclick="confirmBooking('+i+')">Payment দেখেছি, Booking Confirm করো</button>';return h+'</div>'}
 function render(){
  if(current=='adminSettingsPage'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){scentre.value=S.centre||'';sphone.value=S.phone||'';semail.value=S.email||'';saddress.value=S.address||'';shelpnum.value=S.helpnum||'';supi.value=S.upi||'';spaynum.value=S.paynum||'';spharmacy.value=S.pharmacy||'';sblood.value=S.blood||'';srefund.value=S.refund||''}
  centreName.innerText=S.centre||'Kainaat Health Care';
@@ -254,8 +256,12 @@ function render(){
   if(favs.length>1){let fi=0;favTimer=setInterval(function(){if(current!='dashboard')return;fi=(fi+1)%favs.length;favSlider.scrollTo({left:fi*favSlider.clientWidth*0.88,behavior:'smooth'})},2000)}}
  favSlider.style.display=favs.length?'flex':'none';
  adminDoctors.innerHTML=D.map((d,i)=>'<div class="card"><label>Doctor-এর নাম</label><input value="'+esc(d.name)+'" onchange="D['+i+'].name=this.value;save()"><label>কীসের Doctor</label><input value="'+esc(d.spec)+'" onchange="D['+i+'].spec=this.value;save()"><label>কী কী Treatment করে</label><textarea rows="2" onchange="D['+i+'].treat=this.value;save()">'+esc(d.treat)+'</textarea><label>কোথায় Duty করে</label><input value="'+esc(d.duty)+'" onchange="D['+i+'].duty=this.value;save()"><label>Registration Number</label><input value="'+esc(d.reg)+'" onchange="D['+i+'].reg=this.value;save()"><label>Time</label><textarea rows="3" onchange="D['+i+'].time=this.value;save()">'+esc(d.time)+'</textarea><label>Fee</label><input type="number" value="'+d.fee+'" onchange="D['+i+'].fee=+this.value;save();render()"><label>Doctor-এর Photo বদলাও</label>'+(d.photo?'<img class="docPhoto" src="'+d.photo+'">':'')+'<input type="file" accept="image/*" onchange="uploadDocPhoto('+i+',this)"><button onclick="D['+i+'].fav=!D['+i+'].fav;save();render()">'+(d.fav?'⭐ Favourite করা আছে (click করলে উঠে যাবে)':'☆ Favourite করো')+'</button><label>কোন Folder-এ</label><select onchange="D['+i+'].folder=this.value;save();render()"><option value="">সব Doctor List-এই</option>'+S.folders.map(f=>'<option value="'+esc(f.n)+'"'+(d.folder==f.n?' selected':'')+'>'+esc(f.n)+'</option>').join('')+'</select><button class="del" onclick="D.splice('+i+',1);save();render()">Doctor Delete</button></div>').join('');
- let today=todayStr();let list=B.map((b,i)=>({b,i})).filter(x=>{let kind=(x.b.type||'').startsWith('Blood')?'blood':'doctor';if(kind!=bookingKind)return false;let d=(x.b.date||x.b.time||'').slice(0,10);return bookingFilter=='today'?d==today:bookingFilter=='upcoming'?d>today:d<today});
- bookingsTitle.innerText=(bookingKind=='blood'?'Blood Test Booking - ':'Doctor Booking - ')+(bookingFilter=='today'?'আজকের Booking':bookingFilter=='upcoming'?'Upcoming Booking':'History');
+ let today=todayStr();
+ adminDocList.innerHTML=D.map((d,i)=>{let all=B.filter(b=>b.type=='Doctor: '+d.name);let td=all.filter(b=>b.date==today).length;let up=all.filter(b=>b.date>today).length;return '<div class="card" style="cursor:pointer" onclick="openDoctorBookings('+i+')"><b style="font-size:19px">🩺 '+esc(d.name)+'</b><br>আজকের Booking: <b>'+td+'</b> &nbsp;|&nbsp; Upcoming: <b>'+up+'</b> &nbsp;|&nbsp; মোট: <b>'+all.length+'</b><br><span style="color:#1d4ed8;font-weight:bold">Booking দেখতে click করো ›</span></div>'}).join('')||'কোনো Doctor নেই';
+ let list=B.map((b,i)=>({b,i})).filter(x=>{let kind=(x.b.type||'').startsWith('Blood')?'blood':'doctor';if(kind!=bookingKind)return false;if(kind=='doctor'&&bookingDoctor&&x.b.type!='Doctor: '+bookingDoctor)return false;let d=(x.b.date||x.b.time||'').slice(0,10);return bookingFilter=='today'?d==today:bookingFilter=='upcoming'?d>today:d<today});
+ bookingsTitle.innerText=(bookingKind=='blood'?'Blood Test Booking - ':(bookingDoctor?bookingDoctor+' - ':'Doctor Booking - '))+(bookingFilter=='today'?'আজকের Booking':bookingFilter=='upcoming'?'Upcoming Booking':'History');
+ window._shotList=list.filter(x=>x.b.shot);
+ shotBtns.innerHTML=_shotList.length?'<button onclick="downloadShots(\'jpg\')">📷 সব Screenshot এক JPG file-এ Download করো ('+_shotList.length+'টা)</button><button onclick="downloadShots(\'pdf\')">📄 সব Screenshot এক PDF file-এ Download করো ('+_shotList.length+'টা)</button>':'';
  bookings.innerHTML=list.map(x=>bookingHtml(x.b,x.i,true)).join('')||'কোনো booking নেই';
  let mine=B.map((b,i)=>({b,i})).filter(x=>x.b.mobile==loggedMobile);
  myBookings.innerHTML=mine.map(x=>bookingHtml(x.b,x.i,false)).join('')||'এখনো কোনো booking নেই';
@@ -346,6 +352,40 @@ function logoutPatient(){loggedMobile='';localStorage.removeItem('khc_logged_mob
 function updateBottom(){let hide=['home','patientLogin','adminLogin'].includes(current)||current.startsWith('admin');bottomBar.classList.toggle('hide',hide);document.querySelectorAll('.bb').forEach(x=>x.classList.toggle('active',x.dataset.p==current||(x.dataset.p=='dashboard'&&['doctorsPage','bloodPage','pharmacyPage','helpPage','book'].includes(current))));
 document.querySelector('header').style.display=current=='home'?'none':'block';loginFoot.innerHTML=(S.phone?'<div class="ctRow"><span class="ctIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></span><b>'+esc(S.phone)+'</b></div>':'')+(S.email?'<div class="ctRow"><span class="ctIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>'+esc(S.email)+'</div>':'')+(S.address?'<div class="ctRow"><span class="ctIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span>'+S.address+'</span></div>':'');let mine=B.filter(b=>b.mobile==loggedMobile);profileName.innerText=mine.length?mine[mine.length-1].name:'রোগী';profileMobile.innerText=loggedMobile||''}
 let _display=display;display=function(id){_display(id);updateBottom()};
+
+function openShot(i,k){shotBig.src=B[i][k];shotView.style.display='flex'}
+function closeShot(){shotView.style.display='none'}
+function openDoctorBookings(i){bookingDoctor=D[i].name;adminDocTitle.innerText='🩺 '+bookingDoctor;show('adminDoctorFilter')}
+function downloadShots(kind){let list=window._shotList||[];if(!list.length)return alert('Screenshot নেই');
+ let cols=2,cellW=520,cellH=760,rows=Math.ceil(list.length/cols);
+ let cv=document.createElement('canvas');cv.width=cols*cellW;cv.height=rows*cellH;let ctx=cv.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);let done=0;
+ list.forEach(function(x,n){let img=new Image();img.onload=function(){let cx=(n%cols)*cellW,cy=Math.floor(n/cols)*cellH;
+  ctx.fillStyle='#0b2a5b';ctx.font='bold 26px sans-serif';
+  ctx.fillText('Serial '+x.b.serial+' | '+x.b.name+' | '+(x.b.date||''),cx+16,cy+38);
+  ctx.font='22px sans-serif';ctx.fillText(x.b.type+' | Payment Rs.'+(x.b.paid||''),cx+16,cy+70);
+  let sc=Math.min((cellW-32)/img.width,(cellH-100)/img.height);
+  ctx.drawImage(img,cx+16,cy+84,img.width*sc,img.height*sc);
+  ctx.strokeStyle='#cbd5e1';ctx.strokeRect(cx+6,cy+6,cellW-12,cellH-12);
+  done++;if(done==list.length)saveShotFile(cv,kind)};img.src=x.b.shot})}
+function saveShotFile(cv,kind){let name='screenshots-'+(bookingDoctor||bookingKind)+'-'+bookingFilter;
+ if(kind=='jpg'){let a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',0.85);a.download=name+'.jpg';a.click();return}
+ let jpg=cv.toDataURL('image/jpeg',0.85).split(',')[1];let bin=atob(jpg);let img=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+ let W=595,H=Math.round(595*cv.height/cv.width);
+ let stream='q '+W+' 0 0 '+H+' 0 0 cm /Im1 Do Q';
+ let enc=new TextEncoder();let parts=[],off=[0],pos=0;
+ function add(x){let b=typeof x=='string'?enc.encode(x):x;parts.push(b);pos+=b.length}
+ add('%PDF-1.4\n');
+ let objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>',null,'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
+ for(let i=1;i<=5;i++){off[i]=pos;add(i+' 0 obj\n');
+  if(i==4){add('<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');add(img);add('\nendstream')}
+  else add(objs[i-1]);
+  add('\nendobj\n')}
+ let xref=pos;let x='xref\n0 6\n0000000000 65535 f \n';
+ for(let k=1;k<=5;k++)x+=String(off[k]).padStart(10,'0')+' 00000 n \n';
+ x+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';add(x);
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));a.download=name+'.pdf';a.click()}
 dashboard.appendChild(favSlider);updateBottom();
 </script>
-</body></html>
+<div id="shotView" onclick="closeShot()"><img id="shotBig"><button>✕ বন্ধ করো</button></div></body></html>
