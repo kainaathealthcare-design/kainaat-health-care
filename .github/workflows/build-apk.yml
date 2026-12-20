@@ -26,13 +26,12 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-      - name: Back button and app icon
+      - name: Back button, app icon and UPI payment
         run: |
           pip install pillow -q
           python3 - <<'PY'
           import glob, os, shutil
           from PIL import Image
-          # App icon: logo diye sob size banano
           icon = Image.open('icon-512.png').convert('RGB')
           sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
           for name, size in sizes.items():
@@ -43,26 +42,27 @@ jobs:
               img.save(f'{folder}/ic_launcher_round.png')
               img.save(f'{folder}/ic_launcher_foreground.png')
           shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True)
-          # Back button: ager page-e firbe
           files = glob.glob('android/app/src/main/java/**/MainActivity.java', recursive=True)
           path = files[0]
           code = open(path).read()
+          extra = ''
           if 'onBackPressed' not in code:
-              method = """
-              @Override
-              public void onBackPressed() {
-                  if (getBridge() != null && getBridge().getWebView() != null && getBridge().getWebView().canGoBack()) {
-                      getBridge().getWebView().goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
-              }
-          """
+              extra += '@Override public void onBackPressed() { if (getBridge() != null && getBridge().getWebView() != null && getBridge().getWebView().canGoBack()) { getBridge().getWebView().goBack(); } else { super.onBackPressed(); } }'
+          if 'AndroidPay' not in code:
+              code = code.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.content.Intent;\nimport android.net.Uri;\nimport android.webkit.JavascriptInterface;\nimport android.os.Bundle;')
+              extra += 'public class PayBridge { @JavascriptInterface public void openUpi(String url) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) {} } }'
+              extra += '@Override public void onCreate(Bundle savedInstanceState) { super.onCreate(savedInstanceState); getBridge().getWebView().addJavascriptInterface(new PayBridge(), "AndroidPay"); }'
+          if extra:
               code = code.rstrip()
               assert code.endswith('}')
-              code = code[:code.rfind('}')] + method + '}\n'
+              code = code[:code.rfind('}')] + extra + '}\n'
               open(path,'w').write(code)
-          print('icon and back button done:', path)
+          mp = 'android/app/src/main/AndroidManifest.xml'
+          manifest = open(mp).read()
+          if 'android:scheme="upi"' not in manifest:
+              queries = '<queries><intent><action android:name="android.intent.action.VIEW" /><data android:scheme="upi" /></intent></queries>'
+              open(mp,'w').write(manifest.replace('</manifest>', queries + '</manifest>'))
+          print('icon, back button and UPI done:', path)
           PY
       - name: Build APK
         run: cd android && ./gradlew assembleDebug
