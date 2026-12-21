@@ -180,7 +180,7 @@ header:before{display:none}
 <section id="helpPage" class="hide"><div class="card"><h2>Help</h2><p id="helpText"></p></div><div class="card"><h2>টাকা ফেরত / Refund</h2><p id="refundText"></p><div id="callBox"></div></div></section>
 
 <section id="book" class="card hide"><h2 id="bookTitle"></h2><p id="feeText"></p>
-<input id="pname" placeholder="রোগীর নাম"><input id="pmobile" placeholder="Contact Number">
+<input id="pname" placeholder="রোগীর নাম"><input id="page" type="number" placeholder="রোগীর বয়স (Age)"><input id="pmobile" placeholder="Contact Number">
 <label>Booking-এর Date</label><input id="pdate" type="date" onchange="checkDate()"><p id="dateMsg" style="color:#b00020;font-weight:bold"></p><button id="nextDateBtn" class="hide" onclick="useNextDate()"></button>
 <label>Advance Payment Amount (₹100 বা তার বেশি)</label><input id="pamount" type="number" placeholder="যেমন 150 / 200 / পুরো Fee" oninput="checkAmount()"><p id="amountMsg" style="color:#b00020;font-weight:bold"></p>
 <p id="refundText2"></p><div id="payBox"></div>
@@ -317,11 +317,11 @@ function validTime(v){if(!v)return false;if(new Date(v)<new Date()){alert('আ�
 function pay(){let a=validAmount();if(!a)return;if(!pname.value||!pmobile.value)return alert('রোগীর নাম আর Contact Number দাও');if(!pdate.value)return alert('আগে Booking-এর Date দাও');if(!checkDate())return;if(!S.upi)return alert('Admin থেকে আগে UPI ID যোগ করো');shotBox.classList.remove('hide');let u='upi://pay?pa='+encodeURIComponent(S.upi)+'&pn='+encodeURIComponent('Kainaat Health Care')+'&am='+a+'&cu=INR&tn='+encodeURIComponent('Doctor Booking');if(window.AndroidPay&&AndroidPay.openUpi){AndroidPay.openUpi(u)}else{location.href=u}}
 function readPhoto(file,cb,sz){if(!file)return cb('');let img=new Image();img.onload=function(){let c=document.createElement('canvas');let sc=Math.min(1,(sz||700)/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.6))};img.onerror=function(){cb('')};img.src=URL.createObjectURL(file)}
 let docSubmitting=false,docSubmitted=false;
-function submitBooking(){if(docSubmitting||docSubmitted)return;let a=validAmount();if(!a)return;if(!pname.value||!pmobile.value||!pdate.value)return alert('নাম, Contact Number আর Date দাও');if(!checkDate())return;if(!pshot.files[0])return alert('Payment-এর screenshot upload করো');
+function submitBooking(){if(docSubmitting||docSubmitted)return;let a=validAmount();if(!a)return;if(!pname.value||!page.value||!pmobile.value||!pdate.value)return alert('নাম, বয়স, Contact Number আর Date দাও');if(!checkDate())return;if(!pshot.files[0])return alert('Payment-এর screenshot upload করো');
  if(B.some(b=>b.mobile==pmobile.value&&b.name.trim().toLowerCase()==pname.value.trim().toLowerCase()&&b.type=='Doctor: '+D[sel].name&&b.date==pdate.value))return alert('এই রোগীর booking আগেই হয়ে গেছে');
  if(B.filter(b=>b.mobile==pmobile.value&&b.type=='Doctor: '+D[sel].name&&b.date==pdate.value).length>=4)return alert('একই number দিয়ে একদিনে ৪ জনের বেশি booking হবে না');
  docSubmitting=true;
- readPhoto(pshot.files[0],function(shot){let serial=B.filter(b=>b.type=='Doctor: '+D[sel].name&&b.date==pdate.value).length+1;B.push({serial,age:(PROFILES[loggedMobile]||{}).age||'',name:pname.value,mobile:pmobile.value,type:'Doctor: '+D[sel].name,date:pdate.value,paid:a,fee:D[sel].fee,shot:shot,status:'pending'});save();
+ readPhoto(pshot.files[0],function(shot){let serial=B.filter(b=>b.type=='Doctor: '+D[sel].name&&b.date==pdate.value).length+1;B.push({serial,age:page.value.trim(),name:pname.value,mobile:pmobile.value,type:'Doctor: '+D[sel].name,date:pdate.value,paid:a,fee:D[sel].fee,shot:shot,status:'pending'});save();
  docSubmitted=true;docSubmitting=false;shotBox.classList.add('hide');result.innerHTML='<div class="okbox"><b>✅ Booking Successful</b><br><br><b>আপনার booking জমা হয়ে গেছে।</b><br><br>আপনার payment-এর screenshot আমরা পেয়ে গেছি। Check করে booking confirm করে দেওয়া হবে।<br><br>Check করতে একটু সময় লাগতে পারে, কিন্তু আপনার serial ধরে রাখা হয়েছে, serial নষ্ট হবে না।<br><br>কিছুক্ষণ পর app-এ ঢুকে দেখলেই booking confirm হয়েছে কিনা দেখতে পাবেন।<br><br><b>Serial No: '+serial+'</b></div>';render()})}
 let bloodSubmitting=false,bloodSubmitted=false;
 function checkBloodAmount(){let a=+bamount.value;if(bamount.value!==''&&a<50){bamount.classList.add('over');bamountMsg.innerText='⚠️ কমপক্ষে ₹50 amount দিতে হবে।'}else{bamount.classList.remove('over');bamountMsg.innerText=''}}
@@ -472,17 +472,19 @@ function listenBookings(){if(bookingsUnsub)bookingsUnsub();if(!fbUser)return;
   list.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
   if(list.length||isAdminUser){B=list;try{localStorage.khc_bookings=JSON.stringify(B)}catch(e){}render()}
  },function(e){})}
+FB_AUTH.FB_AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
 FB_AUTH.onAuthStateChanged(function(u){fbUser=u;isAdminUser=!!(u&&u.email=='kainaathealthcare@gmail.com');
  if(u&&u.email&&u.email.endsWith('@kainaathealthcare.app')){loggedMobile=u.email.split('@')[0];localStorage.khc_logged_mobile=loggedMobile;
   pmobile.value=loggedMobile;bmobile.value=loggedMobile;
   FB_DB.collection('profiles').doc(u.uid).get().then(function(doc){if(doc.exists){PROFILES[loggedMobile]=doc.data();
    localStorage.khc_profiles=JSON.stringify(PROFILES);
-   if(doc.data().name){pname.value=doc.data().name;bname.value=doc.data().name}render()}}).catch(function(){})}
+   if(doc.data().name){pname.value=doc.data().name;bname.value=doc.data().name;if(doc.data().age&&!page.value)page.value=doc.data().age}render()}}).catch(function(){})}
  if(u&&u.phoneNumber){loggedMobile=u.phoneNumber.replace('+91','');localStorage.khc_logged_mobile=loggedMobile;
   pmobile.value=loggedMobile;bmobile.value=loggedMobile;
   FB_DB.collection('profiles').doc(u.uid).get().then(function(doc){if(doc.exists){PROFILES[loggedMobile]=doc.data();
    localStorage.khc_profiles=JSON.stringify(PROFILES);
-   if(doc.data().name){pname.value=doc.data().name;bname.value=doc.data().name}render()}}).catch(function(){})}
+   if(doc.data().name){pname.value=doc.data().name;bname.value=doc.data().name;if(doc.data().age&&!page.value)page.value=doc.data().age}render()}}).catch(function(){})}
+ if(u&&loggedMobile&&!isAdminUser&&['home','patientLogin'].includes(current)){navStack=[];display('dashboard')}
  if(isAdminUser)setTimeout(uploadShop,800);
  listenBookings();render()});
 let _origSave=save;
@@ -504,7 +506,7 @@ sendOtp=function(){let m=loginMobile.value.trim();
   otpBox.classList.remove('hide');otpMsg.innerHTML='✅ <b>'+m+'</b> number-এ OTP পাঠানো হয়েছে। SMS-এ আসা OTP-টা দাও।'})
  .catch(function(e){otpMsg.innerText='';fbErr(e)})};
 verifyOtp=function(){if(!confirmResult)return alert('আগে OTP পাঠাও');
- confirmResult.confirm(otpInput.value.trim()).then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;alert('✅ Login Successful');navStack=[];display('dashboard')})
+ confirmResult.confirm(otpInput.value.trim()).then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;localStorage.khc_remember=JSON.stringify({m:m,p:loginPass.value});alert('✅ Login Successful');navStack=[];display('dashboard')})
  .catch(function(){alert('ভুল OTP, আবার দেখে দাও')})};
 adminLoginFn=function(){FB_AUTH.signInWithEmailAndPassword(aemail.value.trim(),apass.value)
  .then(function(){show('adminDash')}).catch(function(){alert('ভুল Email বা Password')})};
@@ -529,15 +531,38 @@ function patientRegisterFn(){let m=regMobile.value.trim();
  .then(function(cr){let p={name:regName.value.trim(),age:regAge.value.trim(),email:'',emailVerified:false,photo:'',mobile:m};
   PROFILES[m]=p;localStorage.khc_profiles=JSON.stringify(PROFILES);
   return FB_DB.collection('profiles').doc(cr.user.uid).set(p)})
- .then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;alert('✅ Account খোলা হয়ে গেছে');navStack=[];display('dashboard')})
+ .then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;localStorage.khc_remember=JSON.stringify({m:m,p:regPass.value});alert('✅ Account খোলা হয়ে গেছে');navStack=[];display('dashboard')})
  .catch(function(e){if(e.code=='auth/email-already-in-use')alert('এই Mobile Number দিয়ে আগেই account খোলা আছে। Login করো।');else fbErr(e)})}
 function patientLoginFn(){let m=loginMobile.value.trim();
  if(!/^[6-9][0-9]{9}$/.test(m))return alert('ঠিক 10 সংখ্যার Mobile Number দাও');
  if(!loginPass.value)return alert('Password দাও');
  FB_AUTH.signInWithEmailAndPassword(m+'@kainaathealthcare.app',loginPass.value)
- .then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;alert('✅ Login Successful');navStack=[];display('dashboard')})
+ .then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;localStorage.khc_remember=JSON.stringify({m:m,p:loginPass.value});alert('✅ Login Successful');navStack=[];display('dashboard')})
  .catch(function(){alert('ভুল Mobile Number বা Password')})}
 let _origLogout=logoutPatient;
 logoutPatient=function(){FB_AUTH.signOut().catch(function(){});_origLogout()};
+</script>
+<script>
+(function(){try{let r=JSON.parse(localStorage.khc_remember||'null');
+ if(r){loginMobile.value=r.m||'';loginPass.value=r.p||''}}catch(e){}
+ document.querySelectorAll('input[type=password]').forEach(function(inp){
+  let wrap=document.createElement('div');wrap.style.position='relative';
+  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+  inp.style.paddingRight='52px';
+  let eye=document.createElement('span');eye.textContent='👁️';
+  eye.style.cssText='position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:24px;cursor:pointer;z-index:2';
+  eye.onclick=function(){inp.type=inp.type=='password'?'text':'password';eye.textContent=inp.type=='password'?'👁️':'🙈'};
+  wrap.appendChild(eye)})})();
+</script>
+<div id="offlineBox" style="display:none;position:fixed;inset:0;background:#0b2a6b;z-index:99999;color:#fff;text-align:center;padding:40vh 24px 0">
+<div style="font-size:64px">📵</div>
+<h2 style="color:#fff">Internet নেই</h2>
+<p style="font-size:19px;line-height:1.7">Data on করো, না হলে app-এর কোনো কাজ হবে না।<br>Data on করলেই automatic app চলবে।</p>
+</div>
+<script>
+function checkNet(){offlineBox.style.display=navigator.onLine?'none':'block'}
+window.addEventListener('online',checkNet);
+window.addEventListener('offline',checkNet);
+setInterval(checkNet,2000);checkNet();
 </script>
 </body></html>
