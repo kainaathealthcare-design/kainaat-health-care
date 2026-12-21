@@ -226,16 +226,7 @@ header:before{display:none}
 <div style="text-align:left">
 <label>নাম</label><input id="profName" placeholder="তোমার নাম লেখো">
 <label>বয়স</label><input id="profAge" type="number" placeholder="বয়স লেখো">
-<label>Email ID</label><input id="profEmail" type="email" placeholder="Email ID লেখো">
 <button onclick="saveProfile()">💾 Profile Save করো</button>
-<div id="emailOtpBox" class="hide" style="background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;padding:12px;margin-top:10px">
-<b>📧 Email-এ OTP পাঠানো হয়েছে</b>
-<p style="margin:6px 0">Email-এ আসা ৬ সংখ্যার OTP-টা এখানে লেখো:</p>
-<input id="profOtp" type="number" placeholder="OTP লেখো">
-<button onclick="verifyEmailOtp()">✅ OTP Verify করো</button>
-<button onclick="sendEmailOtp(true)">আবার OTP পাঠাও</button>
-</div>
-<p id="emailStatus" style="text-align:center;font-weight:bold"></p>
 <p style="color:#555;font-size:14px;text-align:center">একবার Save করলে এই mobile number-এ login করলেই এটাই থাকবে। পরে edit করে আবার Save করলেই change হয়ে যাবে।</p>
 </div>
 <button class="del" onclick="logoutPatient()">Logout</button></div></section>
@@ -250,7 +241,8 @@ S.refund=S.refund||'Payment করার পর যদি doctor দেখাত
 S.blood=S.blood||'সব রকম blood test-এর জন্য রক্ত collection করে Kolkata ও আরও ভালো জায়গায় পরীক্ষা করে নিয়ে আসা হয়। বাড়ি থেকে রক্ত সংগ্রহ করা হয়।';
 let sel=0,generatedOtp='',loggedMobile=localStorage.khc_logged_mobile||'',current='home',bookingFilter='today',bookingKind='doctor',bookingDoctor='';
 function save(){try{localStorage.khc_doctors=JSON.stringify(D);localStorage.khc_bookings=JSON.stringify(B);localStorage.khc_settings=JSON.stringify(S);return true}catch(e){alert('⚠️ Phone-এর জায়গা ভরে গেছে, ছবি save হলো না। কিছু ছবি delete করে আবার দাও।');return false}}
-function display(id){if(id=='bloodPage'&&bloodSubmitted)resetBlood();document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById(id).classList.remove('hide');current=id;render()}
+function display(id){let prot=['dashboard','doctorsPage','bloodPage','pharmacyPage','mapPage','myBookingsPage','profilePage','bookingPage'];
+ if(prot.includes(id)&&!loggedMobile){navStack=[];id='home'}if(id=='bloodPage'&&bloodSubmitted)resetBlood();document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById(id).classList.remove('hide');current=id;render()}
 let navStack=[];
 function show(id){if(id!==current){navStack.push(current);history.pushState({page:current},'')}display(id)}
 history.replaceState({page:'home'},'');
@@ -262,7 +254,7 @@ function todayStr(){let d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function nowLocal(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function docLines(d){let L=[];if(d.spec)L.push(esc(d.spec));if(d.treat)L.push('<b style="color:#0b4f3a">Treatment: '+esc(d.treat)+'</b>');if(d.duty)L.push('Duty: '+esc(d.duty));if(d.reg)L.push('Reg. No: '+esc(d.reg));if(d.time)L.push(esc(d.time).replace(/\n/g,'<br>'));L.push('Fee: ₹'+d.fee);return L.join('<br>')}
-function bookingHtml(b,i,admin){let st=b.status=='confirmed'?'<b style="color:#0b4f3a">✅ Booking Confirm হয়েছে</b>':'<b style="color:#e65100">⏳ Payment Check চলছে, এখনো Confirm হয়নি</b>';let isBlood=(b.type||'').startsWith('Blood');let h='<div class="card">'+((admin||!isBlood)?'<b>Serial: '+b.serial+'</b><br>':'')+esc(b.name)+' ('+esc(b.mobile)+')<br>'+esc(b.type)+'<br>Date: '+esc(b.date||b.time||'')+(b.paid?'<br>Payment: ₹'+b.paid+' / Fee ₹'+b.fee:'')+'<br>'+st;if(b.shot)h+='<br><img class="thumb" src="'+b.shot+'" onclick="openShot('+i+',\'shot\')"> <b style="color:#1d4ed8">Payment Screenshot<br>বড় দেখতে ছবিতে click করো 👆</b>';
+function bookingHtml(b,i,admin){let st=b.status=='confirmed'?'<b style="color:#0b4f3a">✅ Booking Confirm হয়েছে</b>':'<b style="color:#e65100">⏳ Payment Check চলছে, এখনো Confirm হয়নি</b>';let isBlood=(b.type||'').startsWith('Blood');let h='<div class="card">'+((admin||!isBlood)?'<b>Serial: '+b.serial+'</b><br>':'')+esc(b.name)+(b.age?' (বয়স: '+esc(b.age)+')':'')+'<br>📞 '+esc(b.mobile)+'<br>'+esc(b.type)+'<br>Date: '+esc(b.date||b.time||'')+(b.paid?'<br>Payment: ₹'+b.paid+' / Fee ₹'+b.fee:'')+'<br>'+st;if(b.shot)h+='<br><img class="thumb" src="'+b.shot+'" onclick="openShot('+i+',\'shot\')"> <b style="color:#1d4ed8">Payment Screenshot<br>বড় দেখতে ছবিতে click করো 👆</b>';
  if(b.photo)h+='<br><img class="thumb" src="'+b.photo+'" onclick="openShot('+i+',\'photo\')"> <b style="color:#1d4ed8">Prescription / Test-এর ছবি<br>বড় দেখতে ছবিতে click করো 👆</b>';if(admin&&b.status!='confirmed')h+='<button onclick="confirmBooking('+i+')">Payment দেখেছি, Booking Confirm করো</button>';return h+'</div>'}
 function render(){
  if(current=='adminSettingsPage'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){scentre.value=S.centre||'';sphone.value=S.phone||'';semail.value=S.email||'';saddress.value=S.address||'';shelpnum.value=S.helpnum||'';supi.value=S.upi||'';spaynum.value=S.paynum||'';spharmacy.value=S.pharmacy||'';sblood.value=S.blood||'';srefund.value=S.refund||'';smaplink.value=S.mapLink||'';locStatus.innerHTML=(S.lat&&S.lng)?'✅ Location save আছে: '+S.lat+', '+S.lng:'এখনো কোনো location upload করা হয়নি'}
@@ -329,7 +321,7 @@ function submitBooking(){if(docSubmitting||docSubmitted)return;let a=validAmount
  if(B.some(b=>b.mobile==pmobile.value&&b.name.trim().toLowerCase()==pname.value.trim().toLowerCase()&&b.type=='Doctor: '+D[sel].name&&b.date==pdate.value))return alert('এই রোগীর booking আগেই হয়ে গেছে');
  if(B.filter(b=>b.mobile==pmobile.value&&b.type=='Doctor: '+D[sel].name&&b.date==pdate.value).length>=4)return alert('একই number দিয়ে একদিনে ৪ জনের বেশি booking হবে না');
  docSubmitting=true;
- readPhoto(pshot.files[0],function(shot){let serial=B.filter(b=>b.type=='Doctor: '+D[sel].name&&b.date==pdate.value).length+1;B.push({serial,name:pname.value,mobile:pmobile.value,type:'Doctor: '+D[sel].name,date:pdate.value,paid:a,fee:D[sel].fee,shot:shot,status:'pending'});save();
+ readPhoto(pshot.files[0],function(shot){let serial=B.filter(b=>b.type=='Doctor: '+D[sel].name&&b.date==pdate.value).length+1;B.push({serial,age:(PROFILES[loggedMobile]||{}).age||'',name:pname.value,mobile:pmobile.value,type:'Doctor: '+D[sel].name,date:pdate.value,paid:a,fee:D[sel].fee,shot:shot,status:'pending'});save();
  docSubmitted=true;docSubmitting=false;shotBox.classList.add('hide');result.innerHTML='<div class="okbox"><b>✅ Booking Successful</b><br><br><b>আপনার booking জমা হয়ে গেছে।</b><br><br>আপনার payment-এর screenshot আমরা পেয়ে গেছি। Check করে booking confirm করে দেওয়া হবে।<br><br>Check করতে একটু সময় লাগতে পারে, কিন্তু আপনার serial ধরে রাখা হয়েছে, serial নষ্ট হবে না।<br><br>কিছুক্ষণ পর app-এ ঢুকে দেখলেই booking confirm হয়েছে কিনা দেখতে পাবেন।<br><br><b>Serial No: '+serial+'</b></div>';render()})}
 let bloodSubmitting=false,bloodSubmitted=false;
 function checkBloodAmount(){let a=+bamount.value;if(bamount.value!==''&&a<50){bamount.classList.add('over');bamountMsg.innerText='⚠️ কমপক্ষে ₹50 amount দিতে হবে।'}else{bamount.classList.remove('over');bamountMsg.innerText=''}}
@@ -339,7 +331,7 @@ function bloodBook(){if(bloodSubmitting||bloodSubmitted)return;let a=validBloodA
  if(B.some(b=>b.mobile==bmobile.value&&b.name.trim().toLowerCase()==bname.value.trim().toLowerCase()&&(b.type||'').startsWith('Blood')&&(b.date||'')==btime.value.slice(0,10)))return alert('এই রোগীর blood test booking আগেই হয়ে গেছে');
  if(B.filter(b=>b.mobile==bmobile.value&&(b.type||'').startsWith('Blood')&&(b.date||'')==btime.value.slice(0,10)).length>=4)return alert('একই number দিয়ে একদিনে ৪ জনের বেশি booking হবে না');
  bloodSubmitting=true;
- readPhoto(bphoto.files[0],function(photo){readPhoto(bshot.files[0],function(shot){let serial=B.filter(b=>(b.type||'').startsWith('Blood')&&(b.date||'')==btime.value.slice(0,10)).length+1;B.push({serial,name:bname.value,mobile:bmobile.value,type:'Blood Test: '+(btest.value||'ছবি দেখে বুঝতে হবে'),date:btime.value.slice(0,10),time:btime.value,paid:a,fee:0,photo:photo,shot:shot,status:'pending'});save();bloodSubmitted=true;bloodSubmitting=false;bshotBox.classList.add('hide');
+ readPhoto(bphoto.files[0],function(photo){readPhoto(bshot.files[0],function(shot){let serial=B.filter(b=>(b.type||'').startsWith('Blood')&&(b.date||'')==btime.value.slice(0,10)).length+1;B.push({serial,age:(PROFILES[loggedMobile]||{}).age||'',name:bname.value,mobile:bmobile.value,type:'Blood Test: '+(btest.value||'ছবি দেখে বুঝতে হবে'),date:btime.value.slice(0,10),time:btime.value,paid:a,fee:0,photo:photo,shot:shot,status:'pending'});save();bloodSubmitted=true;bloodSubmitting=false;bshotBox.classList.add('hide');
  bresult.innerHTML='<div class="okbox"><b>✅ Booking Successful</b><br><br><b>আপনার booking জমা হয়ে গেছে।</b><br><br>আপনার payment-এর screenshot আমরা পেয়ে গেছি। Check করে booking confirm করে দেওয়া হবে।<br><br>Check করতে একটু সময় লাগতে পারে, কিন্তু আপনার serial ধরে রাখা হয়েছে, serial নষ্ট হবে না।<br><br>কিছুক্ষণ পর app-এ ঢুকে দেখলেই booking confirm হয়েছে কিনা দেখতে পাবেন।</div><button onclick="resetBlood()">আবার Blood Booking করো</button>';render()})})}
 function resetBlood(){bloodSubmitted=false;bloodSubmitting=false;bname.value='';btest.value='';bphoto.value='';bamount.value='';bshot.value='';bshotBox.classList.add('hide');bresult.innerHTML='';bmobile.value=loggedMobile;window.scrollTo(0,0)}
 let photoSig='',slideTimer=null;
@@ -390,7 +382,7 @@ pshot.addEventListener("change",function(){if(pshot.files[0]){shotPreview.src=UR
 <div class="bb" data-p="profilePage" onclick="show('profilePage')"><span>👤</span>My Profile</div>
 </nav>
 <script>
-function logoutPatient(){loggedMobile='';localStorage.removeItem('khc_logged_mobile');navStack=[];show('home')}
+function logoutPatient(){loggedMobile='';localStorage.removeItem('khc_logged_mobile');navStack=[];display('home');navStack=[]}
 function updateBottom(){let hide=['home','patientLogin','adminLogin'].includes(current)||current.startsWith('admin');bottomBar.classList.toggle('hide',hide);document.querySelectorAll('.bb').forEach(x=>x.classList.toggle('active',x.dataset.p==current||(x.dataset.p=='dashboard'&&['doctorsPage','bloodPage','pharmacyPage','helpPage','book'].includes(current))));
 document.querySelector('header').style.display=current=='home'?'none':'block';loginFoot.innerHTML=(S.phone?'<div class="ctRow"><span class="ctIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></span><b>'+esc(S.phone)+'</b></div>':'')+(S.email?'<div class="ctRow"><span class="ctIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>'+esc(S.email)+'</div>':'')+(S.address?'<div class="ctRow"><span class="ctIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span>'+S.address+'</span></div>':'');let mine=B.filter(b=>b.mobile==loggedMobile);let _p=fillProfile();profileName.innerText=_p.name||(mine.length?mine[mine.length-1].name:'রোগী');profileMobile.innerText=loggedMobile||''}
 let _display=display;display=function(id){_display(id);updateBottom()};
@@ -400,17 +392,12 @@ let _pendingPhoto='',_emailOtp='',_otpEmail='';
 function previewProfilePhoto(){let f=profPhoto.files[0];if(!f)return;
  readPhoto(f,function(d){_pendingPhoto=d;profPhotoImg.src=d;profPhotoImg.style.display='block';profPhotoIcon.style.display='none'},400)}
 function saveProfile(){if(!loggedMobile)return alert('আগে login করো');
- let email=profEmail.value.trim();
- if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return alert('Email ID ঠিক করে লেখো');
  let old=PROFILES[loggedMobile]||{};
- let verified=!!(old.emailVerified&&old.email==email);
- PROFILES[loggedMobile]={name:profName.value.trim(),age:profAge.value.trim(),email:email,emailVerified:verified,photo:_pendingPhoto||old.photo||''};
+ PROFILES[loggedMobile]={name:profName.value.trim(),age:profAge.value.trim(),email:'',emailVerified:false,photo:_pendingPhoto||old.photo||'',mobile:loggedMobile};
  localStorage.khc_profiles=JSON.stringify(PROFILES);
  if(PROFILES[loggedMobile].name){pname.value=PROFILES[loggedMobile].name;bname.value=PROFILES[loggedMobile].name}
- render();
- if(email&&!verified){sendEmailOtp(false)}
- else alert('✅ Profile Save হয়েছে')}
-function sendEmailOtp(resend){let email=profEmail.value.trim();
+ if(window.FB_DB&&fbUser)FB_DB.collection('profiles').doc(fbUser.uid).set(PROFILES[loggedMobile]).catch(function(){});
+ render();alert('✅ Profile Save হয়েছে')} function sendEmailOtp(resend){let email=profEmail.value.trim();
  if(!email)return alert('আগে Email ID লেখো');
  _emailOtp=String(Math.floor(100000+Math.random()*900000));_otpEmail=email;
  emailOtpBox.classList.remove('hide');
@@ -423,11 +410,10 @@ function verifyEmailOtp(){if(profOtp.value.trim()!=_emailOtp||!_emailOtp)return 
 function fillProfile(){let p=PROFILES[loggedMobile]||{};
  if(document.activeElement!=profName)profName.value=p.name||'';
  if(document.activeElement!=profAge)profAge.value=p.age||'';
- if(document.activeElement!=profEmail)profEmail.value=p.email||'';
  let ph=_pendingPhoto||p.photo||'';
  if(ph){if(profPhotoImg.src!=ph)profPhotoImg.src=ph;profPhotoImg.style.display='block';profPhotoIcon.style.display='none'}
  else{profPhotoImg.style.display='none';profPhotoIcon.style.display='block'}
- emailStatus.innerHTML=p.email?(p.emailVerified?'<span style="color:#0b4f3a">✅ Email Verify করা আছে</span>':'<span style="color:#e65100">⏳ Email এখনো Verify হয়নি</span>'):'';
+
  return p}
 function openShot(i,k){shotBig.src=B[i][k];shotView.style.display='flex'}
 function closeShot(){shotView.style.display='none'}
@@ -518,7 +504,7 @@ sendOtp=function(){let m=loginMobile.value.trim();
   otpBox.classList.remove('hide');otpMsg.innerHTML='✅ <b>'+m+'</b> number-এ OTP পাঠানো হয়েছে। SMS-এ আসা OTP-টা দাও।'})
  .catch(function(e){otpMsg.innerText='';fbErr(e)})};
 verifyOtp=function(){if(!confirmResult)return alert('আগে OTP পাঠাও');
- confirmResult.confirm(otpInput.value.trim()).then(function(){alert('✅ Login Successful');show('dashboard')})
+ confirmResult.confirm(otpInput.value.trim()).then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;alert('✅ Login Successful');navStack=[];display('dashboard')})
  .catch(function(){alert('ভুল OTP, আবার দেখে দাও')})};
 adminLoginFn=function(){FB_AUTH.signInWithEmailAndPassword(aemail.value.trim(),apass.value)
  .then(function(){show('adminDash')}).catch(function(){alert('ভুল Email বা Password')})};
@@ -543,13 +529,13 @@ function patientRegisterFn(){let m=regMobile.value.trim();
  .then(function(cr){let p={name:regName.value.trim(),age:regAge.value.trim(),email:'',emailVerified:false,photo:'',mobile:m};
   PROFILES[m]=p;localStorage.khc_profiles=JSON.stringify(PROFILES);
   return FB_DB.collection('profiles').doc(cr.user.uid).set(p)})
- .then(function(){alert('✅ Account খোলা হয়ে গেছে');show('dashboard')})
+ .then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;alert('✅ Account খোলা হয়ে গেছে');navStack=[];display('dashboard')})
  .catch(function(e){if(e.code=='auth/email-already-in-use')alert('এই Mobile Number দিয়ে আগেই account খোলা আছে। Login করো।');else fbErr(e)})}
 function patientLoginFn(){let m=loginMobile.value.trim();
  if(!/^[6-9][0-9]{9}$/.test(m))return alert('ঠিক 10 সংখ্যার Mobile Number দাও');
  if(!loginPass.value)return alert('Password দাও');
  FB_AUTH.signInWithEmailAndPassword(m+'@kainaathealthcare.app',loginPass.value)
- .then(function(){alert('✅ Login Successful');show('dashboard')})
+ .then(function(){loggedMobile=m;localStorage.khc_logged_mobile=m;alert('✅ Login Successful');navStack=[];display('dashboard')})
  .catch(function(){alert('ভুল Mobile Number বা Password')})}
 let _origLogout=logoutPatient;
 logoutPatient=function(){FB_AUTH.signOut().catch(function(){});_origLogout()};
