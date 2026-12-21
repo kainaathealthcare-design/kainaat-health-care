@@ -145,7 +145,25 @@ header:before{display:none}
 <p class="loginFoot" id="loginFoot"></p>
 </section>
 
-<section id="patientLogin" class="card hide"><h2>রোগীর Login</h2><p>Mobile Number দাও, OTP আসবে। OTP দিলেই Login হবে।</p><input id="loginMobile" type="tel" maxlength="10" placeholder="10 সংখ্যার Mobile Number"><button onclick="sendOtp()">OTP পাঠাও</button><div id="otpBox" class="hide"><input id="otpInput" type="number" placeholder="OTP দাও"><button onclick="verifyOtp()">OTP দিয়ে Login করো</button></div><p id="otpMsg"></p></section>
+<section id="patientLogin" class="card hide"><h2>রোগীর Login</h2>
+<div id="patientLoginBox">
+<p>Mobile Number আর Password দিয়ে Login করো।</p>
+<input id="loginMobile" type="tel" maxlength="10" placeholder="10 সংখ্যার Mobile Number">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="patientLoginFn()">Login করো</button>
+<button onclick="togglePatientAuth(true)" style="background:#fff;color:#1d4ed8;border:2px solid #93c5fd">নতুন রোগী? Account খোলো</button>
+</div>
+<div id="patientRegBox" class="hide">
+<p>প্রথমবার account খুলতে এইগুলো দাও। এরপর থেকে শুধু Mobile Number আর Password দিলেই login হবে।</p>
+<input id="regMobile" type="tel" maxlength="10" placeholder="10 সংখ্যার Mobile Number">
+<input id="regName" placeholder="তোমার নাম">
+<input id="regAge" type="number" placeholder="বয়স">
+<input id="regPass" type="password" placeholder="Password বানাও (কমপক্ষে 6 অক্ষর)">
+<input id="regPass2" type="password" placeholder="আবার একই Password দাও (Confirm Password)">
+<button onclick="patientRegisterFn()">Account খোলো</button>
+<button onclick="togglePatientAuth(false)" style="background:#fff;color:#1d4ed8;border:2px solid #93c5fd">আগেই account আছে? Login করো</button>
+</div>
+<p id="otpMsg"></p></section>
 
 <section id="dashboard" class="hide"><div id="homeSlider"></div><div class="allDoc" onclick="openDept('')">👥 সব Doctor List &nbsp;›</div><div class="deptGrid" id="deptGrid"></div><div class="helpCall" id="helpCall"></div><div id="favSlider"></div></section>
 
@@ -195,7 +213,7 @@ header:before{display:none}
 <section id="adminBookingsPage" class="hide"><div class="card"><h2 id="bookingsTitle"></h2><div id="shotBtns"></div><div id="bookings"></div></div></section>
 
 <section id="adminSettingsPage" class="hide"><div class="card"><h2>Settings</h2>
-<h3>Centre-এর তথ্য</h3><input id="scentre" placeholder="Centre-এর নাম"><input id="sphone" placeholder="Contact Number"><input id="semail" placeholder="Email ID"><textarea id="saddress" placeholder="Centre-এর ঠিকানা"></textarea><h3>Booking করতে সমস্যা হলে (Call Number)</h3><input id="shelpnum" placeholder="Mobile Number"><h3>Doctor Folder</h3><input id="newFolder" placeholder="নতুন Folder-এর নাম, যেমন: চোখ"><button onclick="addFolder()">Folder Add করো</button><div id="adminFolders"></div><h3>Centre-এর ছবি</h3><input id="sphotos" type="file" accept="image/*" multiple onchange="uploadPhotos(this)"><div id="adminPhotos"></div>
+<h3>Centre-এর তথ্য</h3><label>Centre-এর নাম</label><input id="scentre" placeholder="Centre-এর নাম"><label>Contact Number</label><input id="sphone" placeholder="Contact Number"><label>Email ID</label><input id="semail" placeholder="Email ID"><label>📍 Centre-এর ঠিকানা (Address) - এখানে add / change করো</label><textarea id="saddress" rows="3" placeholder="Centre-এর ঠিকানা লেখো"></textarea><label>🗺️ Google Map Location</label><p style="margin:4px 0">Kainaat Health Care-এ দাঁড়িয়ে এই button-এ click করো। তোমার current location-টাই save হয়ে যাবে। রোগী Google Map option-এ বা ঠিকানার 📍 symbol-এ click করলেই এই location-টাই Google Map-এ খুলবে।</p><button type="button" onclick="uploadCurrentLocation()">📍 আমার Current Location Upload করো</button><div id="locStatus" style="margin:6px 0;font-weight:bold"></div><label>অথবা Google Map-এর link paste করো</label><input id="smaplink" placeholder="Google Map link paste করো (না দিলেও চলবে)"><h3>Booking করতে সমস্যা হলে (Call Number)</h3><input id="shelpnum" placeholder="Mobile Number"><h3>Doctor Folder</h3><input id="newFolder" placeholder="নতুন Folder-এর নাম, যেমন: চোখ"><button onclick="addFolder()">Folder Add করো</button><div id="adminFolders"></div><h3>Centre-এর ছবি</h3><input id="sphotos" type="file" accept="image/*" multiple onchange="uploadPhotos(this)"><div id="adminPhotos"></div>
 <h3>Payment</h3><input id="supi" placeholder="UPI ID"><input id="spaynum" placeholder="Payment Number">
 <h3>Pharmacy লেখা</h3><textarea id="spharmacy"></textarea>
 <h3>Blood Test লেখা</h3><textarea id="sblood"></textarea>
@@ -227,7 +245,7 @@ let D=JSON.parse(localStorage.khc_doctors||'[{"name":"Dr. SM ISHA","spec":"Gener
 let B=JSON.parse(localStorage.khc_bookings||'[]');
 let S=JSON.parse(localStorage.khc_settings||'{}');
 S.folders=S.folders||[{n:'ফিজিশিয়ান',i:'🩺'},{n:'ত্বক ও চুল',i:'✨'},{n:'স্ত্রীরোগ',i:'🌸'},{n:'শিশু',i:'👶'},{n:'হাড় ও জয়েন্ট',i:'🦴'},{n:'হৃদরোগ',i:'❤️'},{n:'মানসিক',i:'🧠'},{n:'পেট ও হজম',i:'🫃'}];
-S.phone=S.phone||'8927962611';S.email=S.email||'kainaathealthcare@gmail.com';S.address=S.address||'Kainaat Health Care, Main Road, Near Bus Stand<br>West Bengal - 732101';S.pharmacy=S.pharmacy||'এখানে সব medicine পাওয়া যায়।';
+S.phone=S.phone||'8927962611';S.email=S.email||'kainaathealthcare@gmail.com';S.address=S.address||'Kainaat Health Care, Main Road, Near Bus Stand, West Bengal - 732101';S.pharmacy=S.pharmacy||'এখানে সব medicine পাওয়া যায়।';
 S.refund=S.refund||'Payment করার পর যদি doctor দেখাতে আসতে না পারেন, তাহলে আমাদের phone করে জানাবেন যে আসতে পারবেন না। তাহলে advance payment করা টাকাটা সঙ্গে সঙ্গে আপনার account-এ ফেরত দেওয়া হবে, অথবা আপনি এসে টাকাটা নিয়ে যেতে পারবেন। আপনার যেটা ভালো মনে হবে, সেটাই করতে পারবেন।';
 S.blood=S.blood||'সব রকম blood test-এর জন্য রক্ত collection করে Kolkata ও আরও ভালো জায়গায় পরীক্ষা করে নিয়ে আসা হয়। বাড়ি থেকে রক্ত সংগ্রহ করা হয়।';
 let sel=0,generatedOtp='',loggedMobile=localStorage.khc_logged_mobile||'',current='home',bookingFilter='today',bookingKind='doctor',bookingDoctor='';
@@ -247,12 +265,12 @@ function docLines(d){let L=[];if(d.spec)L.push(esc(d.spec));if(d.treat)L.push('<
 function bookingHtml(b,i,admin){let st=b.status=='confirmed'?'<b style="color:#0b4f3a">✅ Booking Confirm হয়েছে</b>':'<b style="color:#e65100">⏳ Payment Check চলছে, এখনো Confirm হয়নি</b>';let isBlood=(b.type||'').startsWith('Blood');let h='<div class="card">'+((admin||!isBlood)?'<b>Serial: '+b.serial+'</b><br>':'')+esc(b.name)+' ('+esc(b.mobile)+')<br>'+esc(b.type)+'<br>Date: '+esc(b.date||b.time||'')+(b.paid?'<br>Payment: ₹'+b.paid+' / Fee ₹'+b.fee:'')+'<br>'+st;if(b.shot)h+='<br><img class="thumb" src="'+b.shot+'" onclick="openShot('+i+',\'shot\')"> <b style="color:#1d4ed8">Payment Screenshot<br>বড় দেখতে ছবিতে click করো 👆</b>';
  if(b.photo)h+='<br><img class="thumb" src="'+b.photo+'" onclick="openShot('+i+',\'photo\')"> <b style="color:#1d4ed8">Prescription / Test-এর ছবি<br>বড় দেখতে ছবিতে click করো 👆</b>';if(admin&&b.status!='confirmed')h+='<button onclick="confirmBooking('+i+')">Payment দেখেছি, Booking Confirm করো</button>';return h+'</div>'}
 function render(){
- if(current=='adminSettingsPage'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){scentre.value=S.centre||'';sphone.value=S.phone||'';semail.value=S.email||'';saddress.value=S.address||'';shelpnum.value=S.helpnum||'';supi.value=S.upi||'';spaynum.value=S.paynum||'';spharmacy.value=S.pharmacy||'';sblood.value=S.blood||'';srefund.value=S.refund||''}
+ if(current=='adminSettingsPage'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){scentre.value=S.centre||'';sphone.value=S.phone||'';semail.value=S.email||'';saddress.value=S.address||'';shelpnum.value=S.helpnum||'';supi.value=S.upi||'';spaynum.value=S.paynum||'';spharmacy.value=S.pharmacy||'';sblood.value=S.blood||'';srefund.value=S.refund||'';smaplink.value=S.mapLink||'';locStatus.innerHTML=(S.lat&&S.lng)?'✅ Location save আছে: '+S.lat+', '+S.lng:'এখনো কোনো location upload করা হয়নি'}
  centreName.innerText=S.centre||'Kainaat Health Care';
- let mapUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((S.centre||'Kainaat Health Care')+' '+(S.address||'').replace(/<br>/gi,' '));
- let addrLink=S.address?'<a href="'+mapUrl+'" target="_blank" style="color:inherit;text-decoration:underline">📍 '+esc(S.address).replace(/&lt;br&gt;/gi,'<br>')+'</a>':'';
+ let mapUrl=(S.lat&&S.lng)?('https://www.google.com/maps/search/?api=1&query='+S.lat+','+S.lng):(S.mapLink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((S.centre||'Kainaat Health Care')+' '+(S.address||'').replace(/<br>/gi,' '))));
+ let addrLink=(S.address||S.lat)?'<a href="'+mapUrl+'" target="_blank" style="color:inherit;text-decoration:underline">📍 '+(S.address?esc(S.address).replace(/&lt;br&gt;/gi,'<br>'):'Google Map-এ দেখো')+'</a>':'';
  let cinfo=(S.phone?'📞 '+esc(S.phone)+'<br>':'')+(S.email?'✉️ '+esc(S.email)+'<br>':'')+addrLink;
- info.innerHTML=cinfo;mapAddress.innerHTML=addrLink||'ঠিকানা দেওয়া নেই';
+ info.innerHTML=cinfo;mapAddress.innerHTML=(addrLink||'ঠিকানা দেওয়া নেই')+'<br><a href="'+mapUrl+'" target="_blank"><button>🗺️ Google Map-এ Location খোলো</button></a>';
  deptGrid.innerHTML=S.folders.map(f=>'<div class="dept" onclick="openDept(\''+esc(f.n)+'\')"><span class="dic">'+f.i+'</span>'+esc(f.n)+'</div>').join('')+'<div class="dept" onclick="show(\'bloodPage\')"><span class="dic">🩸</span>Blood Collection</div><div class="dept" onclick="show(\'pharmacyPage\')"><span class="dic">💊</span>Pharmacy</div><div class="dept" onclick="show(\'helpPage\')"><span class="dic">❓</span>Help</div>';
  let hn=S.helpnum||S.phone||'';
  helpCall.innerHTML=hn?'<div><b>Booking করতে সমস্যা হলে</b><br><b style="color:#065f46;font-size:19px">📞 '+esc(hn)+'</b></div><a href="tel:'+esc(hn)+'"><button>📞 Call</button></a>':'';
@@ -352,7 +370,14 @@ function uploadDocPhoto(i,input){readPhoto(input.files[0],function(data){if(data
 function adminLoginFn(){if(apass.value==(S.pass||'admin123'))show('adminDash');else alert('ভুল Password')}
 function addDoctor(){if(!dname.value)return alert('Doctor-এর নাম দাও');let nd={name:dname.value,spec:dspec.value,treat:dtreat.value,duty:dduty.value,reg:dreg.value,time:dtime.value,fee:+dfee.value||0,folder:dfolder.value};
  readPhoto(dphoto.files[0],function(data){if(data)nd.photo=data;D.push(nd);dname.value=dspec.value=dtreat.value=dduty.value=dreg.value=dtime.value=dfee.value='';dphoto.value='';save();render();alert('✅ Doctor Add হয়েছে')},400)}
-function saveSettings(){S.centre=scentre.value;S.phone=sphone.value;S.email=semail.value;S.address=saddress.value;S.helpnum=shelpnum.value;S.upi=supi.value;S.paynum=spaynum.value;S.pharmacy=spharmacy.value;S.blood=sblood.value;S.refund=srefund.value;if(snewpass.value)S.pass=snewpass.value;
+function uploadCurrentLocation(){if(!navigator.geolocation)return alert('এই phone-এ location পাওয়া যাচ্ছে না। Google Map-এর link paste করে Save করো।');
+ locStatus.innerHTML='⏳ Location নেওয়া হচ্ছে... phone-এ Allow চাইলে Allow করো';
+ navigator.geolocation.getCurrentPosition(function(pos){S.lat=pos.coords.latitude.toFixed(6);S.lng=pos.coords.longitude.toFixed(6);
+  save();if(typeof uploadShop=='function')uploadShop();render();
+  alert('✅ Current Location save হয়ে গেছে। এখন রোগী Google Map-এ click করলেই এই জায়গাটাই আসবে।')},
+ function(){locStatus.innerHTML='❌ Location পাওয়া গেল না';alert('Location পাওয়া গেল না। Phone-এর Location (GPS) on করে আবার চেষ্টা করো। না হলে Google Map-এর link paste করে Save করো।')},
+ {enableHighAccuracy:true,timeout:20000})}
+function saveSettings(){S.centre=scentre.value;S.phone=sphone.value;S.email=semail.value;S.address=saddress.value;S.helpnum=shelpnum.value;S.upi=supi.value;S.paynum=spaynum.value;S.pharmacy=spharmacy.value;S.blood=sblood.value;S.refund=srefund.value;S.mapLink=smaplink.value.trim();if(snewpass.value)S.pass=snewpass.value;
  save();render();alert('সব Save হয়েছে')}
 function sendOtp(){let m=loginMobile.value.trim();if(!/^[6-9][0-9]{9}$/.test(m))return alert('ঠিক 10 সংখ্যার Mobile Number দাও');generatedOtp=''+Math.floor(100000+Math.random()*900000);otpBox.classList.remove('hide');otpMsg.innerHTML='Test OTP: <b>'+generatedOtp+'</b><br>আসল SMS OTP-র জন্য Firebase / SMS service যোগ করতে হবে।'}
 function verifyOtp(){if(otpInput.value!=generatedOtp)return alert('ভুল OTP');loggedMobile=loginMobile.value.trim();localStorage.khc_logged_mobile=loggedMobile;pmobile.value=loggedMobile;bmobile.value=loggedMobile;let _lp=PROFILES[loggedMobile];if(_lp&&_lp.name){pname.value=_lp.name;bname.value=_lp.name}alert('✅ Login Successful');show('dashboard')}
@@ -456,12 +481,17 @@ FB_DB.collection('shops').doc('main').onSnapshot(function(doc){
 function uploadShop(){if(!isAdminUser)return;let st=Object.assign({},S);delete st.pass;
  FB_DB.collection('shops').doc('main').set({doctors:D,settings:st},{merge:true}).catch(fbErr)}
 function listenBookings(){if(bookingsUnsub)bookingsUnsub();if(!fbUser)return;
- let q=isAdminUser?FB_DB.collection('bookings'):FB_DB.collection('bookings').where('mobile','==',loggedMobile);
+ let q=isAdminUser?FB_DB.collection('bookings'):FB_DB.collection('bookings').where('uid','==',fbUser.uid);
  bookingsUnsub=q.onSnapshot(function(snap){let list=[];snap.forEach(function(doc){let b=doc.data();b._id=doc.id;list.push(b)});
   list.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
   if(list.length||isAdminUser){B=list;try{localStorage.khc_bookings=JSON.stringify(B)}catch(e){}render()}
  },function(e){})}
 FB_AUTH.onAuthStateChanged(function(u){fbUser=u;isAdminUser=!!(u&&u.email=='kainaathealthcare@gmail.com');
+ if(u&&u.email&&u.email.endsWith('@kainaathealthcare.app')){loggedMobile=u.email.split('@')[0];localStorage.khc_logged_mobile=loggedMobile;
+  pmobile.value=loggedMobile;bmobile.value=loggedMobile;
+  FB_DB.collection('profiles').doc(u.uid).get().then(function(doc){if(doc.exists){PROFILES[loggedMobile]=doc.data();
+   localStorage.khc_profiles=JSON.stringify(PROFILES);
+   if(doc.data().name){pname.value=doc.data().name;bname.value=doc.data().name}render()}}).catch(function(){})}
  if(u&&u.phoneNumber){loggedMobile=u.phoneNumber.replace('+91','');localStorage.khc_logged_mobile=loggedMobile;
   pmobile.value=loggedMobile;bmobile.value=loggedMobile;
   FB_DB.collection('profiles').doc(u.uid).get().then(function(doc){if(doc.exists){PROFILES[loggedMobile]=doc.data();
@@ -476,7 +506,7 @@ save=function(){let ok=_origSave();uploadShop();
    let cref=FB_DB.collection('counters').doc(key);
    FB_DB.runTransaction(function(tx){return tx.get(cref).then(function(doc){
      let n=(doc.exists?doc.data().count||0:0)+1;tx.set(cref,{count:n});b.serial=n;
-     let data=Object.assign({},b);delete data._id;data.createdAt=Date.now();data.shopId='main';
+     let data=Object.assign({},b);delete data._id;data.createdAt=Date.now();data.shopId='main';data.uid=fbUser.uid;
      tx.set(FB_DB.collection('bookings').doc(),data)})})
    .then(function(){render()}).catch(function(e){b._id='';fbErr(e)})}})}
  return ok};
@@ -501,6 +531,26 @@ let _origSaveProfile=saveProfile;
 saveProfile=function(){_origSaveProfile();
  if(fbUser&&loggedMobile&&PROFILES[loggedMobile])
   FB_DB.collection('profiles').doc(fbUser.uid).set(PROFILES[loggedMobile]).catch(fbErr)};
+
+function togglePatientAuth(reg){patientLoginBox.classList.toggle('hide',reg);patientRegBox.classList.toggle('hide',!reg)}
+function patientRegisterFn(){let m=regMobile.value.trim();
+ if(!/^[6-9][0-9]{9}$/.test(m))return alert('ঠিক 10 সংখ্যার Mobile Number দাও');
+ if(!regName.value.trim())return alert('নাম দাও');
+ if(!regAge.value)return alert('বয়স দাও');
+ if(regPass.value.length<6)return alert('Password কমপক্ষে 6 অক্ষরের হতে হবে');
+ if(regPass.value!=regPass2.value)return alert('দুটো Password এক হয়নি, আবার দেখে দাও');
+ FB_AUTH.createUserWithEmailAndPassword(m+'@kainaathealthcare.app',regPass.value)
+ .then(function(cr){let p={name:regName.value.trim(),age:regAge.value.trim(),email:'',emailVerified:false,photo:'',mobile:m};
+  PROFILES[m]=p;localStorage.khc_profiles=JSON.stringify(PROFILES);
+  return FB_DB.collection('profiles').doc(cr.user.uid).set(p)})
+ .then(function(){alert('✅ Account খোলা হয়ে গেছে');show('dashboard')})
+ .catch(function(e){if(e.code=='auth/email-already-in-use')alert('এই Mobile Number দিয়ে আগেই account খোলা আছে। Login করো।');else fbErr(e)})}
+function patientLoginFn(){let m=loginMobile.value.trim();
+ if(!/^[6-9][0-9]{9}$/.test(m))return alert('ঠিক 10 সংখ্যার Mobile Number দাও');
+ if(!loginPass.value)return alert('Password দাও');
+ FB_AUTH.signInWithEmailAndPassword(m+'@kainaathealthcare.app',loginPass.value)
+ .then(function(){alert('✅ Login Successful');show('dashboard')})
+ .catch(function(){alert('ভুল Mobile Number বা Password')})}
 let _origLogout=logoutPatient;
 logoutPatient=function(){FB_AUTH.signOut().catch(function(){});_origLogout()};
 </script>
