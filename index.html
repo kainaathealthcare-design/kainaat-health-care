@@ -170,7 +170,7 @@ header:before{display:none}
 <div id="shotBox" class="hide"><label>Payment-এর Screenshot Upload করো</label><input id="pshot" type="file" accept="image/*"><img id="shotPreview" class="shot hide"><button onclick="submitBooking()">Screenshot Upload করে Booking জমা করো</button></div>
 <p id="result"></p></section>
 
-<section id="adminLogin" class="card hide"><h2>Admin Login</h2><input id="apass" type="password" placeholder="Password"><button onclick="adminLoginFn()">Login</button></section>
+<section id="adminLogin" class="card hide"><h2>Admin Login</h2><input id="aemail" type="email" placeholder="Admin Email ID" value="kainaathealthcare@gmail.com"><input id="apass" type="password" placeholder="Password"><button onclick="adminLoginFn()">Login</button><button onclick="forgotAdminPass()" style="background:#fff;color:#1d4ed8;border:2px solid #93c5fd">Forgot Password?</button><p style="color:#555;font-size:14px;text-align:center">Password ভুলে গেলে Forgot Password-এ click করো, Email-এ link যাবে।</p></section><div id="recaptchaBox"></div>
 
 <section id="adminDash" class="hide"><h2>Admin Dashboard</h2><div class="grid">
 <div class="folder" onclick="show('adminDoctorsPage')"><span class="icon">🩺</span>Doctor Add / Change</div>
@@ -439,4 +439,69 @@ function saveShotFile(cv,kind){let name='screenshots-'+(bookingDoctor||bookingKi
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));a.download=name+'.pdf';a.click()}
 dashboard.appendChild(favSlider);updateBottom();
 </script>
-<div id="shotView" onclick="closeShot()"><img id="shotBig"><button>✕ বন্ধ করো</button></div></body></html>
+<div id="shotView" onclick="closeShot()"><img id="shotBig"><button>✕ বন্ধ করো</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDgzYDLwil81gyXTHkVZoDYU95xeJAkzXo",authDomain:"kainaat-health-care-c00ea.firebaseapp.com",projectId:"kainaat-health-care-c00ea",storageBucket:"kainaat-health-care-c00ea.firebasestorage.app",messagingSenderId:"168831511328",appId:"1:168831511328:web:2ea0d85cee2a1187dc8545"});
+const FB_AUTH=firebase.auth(),FB_DB=firebase.firestore();
+let fbUser=null,isAdminUser=false,confirmResult=null,bookingsUnsub=null;
+function fbErr(e){alert('⚠️ '+(e&&e.message?e.message:e))}
+FB_DB.collection('shops').doc('main').onSnapshot(function(doc){
+ if(doc.exists){let d=doc.data();if(d.doctors)D=d.doctors;if(d.settings)S=Object.assign(S,d.settings);
+  try{localStorage.khc_doctors=JSON.stringify(D);localStorage.khc_settings=JSON.stringify(S)}catch(e){}
+  render()}
+},function(e){});
+function uploadShop(){if(!isAdminUser)return;let st=Object.assign({},S);delete st.pass;
+ FB_DB.collection('shops').doc('main').set({doctors:D,settings:st},{merge:true}).catch(fbErr)}
+function listenBookings(){if(bookingsUnsub)bookingsUnsub();if(!fbUser)return;
+ let q=isAdminUser?FB_DB.collection('bookings'):FB_DB.collection('bookings').where('mobile','==',loggedMobile);
+ bookingsUnsub=q.onSnapshot(function(snap){let list=[];snap.forEach(function(doc){let b=doc.data();b._id=doc.id;list.push(b)});
+  list.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
+  if(list.length||isAdminUser){B=list;try{localStorage.khc_bookings=JSON.stringify(B)}catch(e){}render()}
+ },function(e){})}
+FB_AUTH.onAuthStateChanged(function(u){fbUser=u;isAdminUser=!!(u&&u.email=='kainaathealthcare@gmail.com');
+ if(u&&u.phoneNumber){loggedMobile=u.phoneNumber.replace('+91','');localStorage.khc_logged_mobile=loggedMobile;
+  pmobile.value=loggedMobile;bmobile.value=loggedMobile;
+  FB_DB.collection('profiles').doc(u.uid).get().then(function(doc){if(doc.exists){PROFILES[loggedMobile]=doc.data();
+   localStorage.khc_profiles=JSON.stringify(PROFILES);
+   if(doc.data().name){pname.value=doc.data().name;bname.value=doc.data().name}render()}}).catch(function(){})}
+ if(isAdminUser)setTimeout(uploadShop,800);
+ listenBookings();render()});
+let _origSave=save;
+save=function(){let ok=_origSave();uploadShop();
+ if(fbUser&&!isAdminUser){B.forEach(function(b){if(!b._id&&b.mobile==loggedMobile){b._id='pending';
+   let key=(b.type+'_'+(b.date||'')).replace(/[^A-Za-z0-9]/g,'_');
+   let cref=FB_DB.collection('counters').doc(key);
+   FB_DB.runTransaction(function(tx){return tx.get(cref).then(function(doc){
+     let n=(doc.exists?doc.data().count||0:0)+1;tx.set(cref,{count:n});b.serial=n;
+     let data=Object.assign({},b);delete data._id;data.createdAt=Date.now();data.shopId='main';
+     tx.set(FB_DB.collection('bookings').doc(),data)})})
+   .then(function(){render()}).catch(function(e){b._id='';fbErr(e)})}})}
+ return ok};
+sendOtp=function(){let m=loginMobile.value.trim();
+ if(!/^[6-9][0-9]{9}$/.test(m))return alert('ঠিক 10 সংখ্যার Mobile Number দাও');
+ otpMsg.innerText='OTP পাঠানো হচ্ছে...';
+ if(!window._recaptcha)window._recaptcha=new firebase.auth.RecaptchaVerifier('recaptchaBox',{size:'invisible'});
+ FB_AUTH.signInWithPhoneNumber('+91'+m,window._recaptcha).then(function(cr){confirmResult=cr;
+  otpBox.classList.remove('hide');otpMsg.innerHTML='✅ <b>'+m+'</b> number-এ OTP পাঠানো হয়েছে। SMS-এ আসা OTP-টা দাও।'})
+ .catch(function(e){otpMsg.innerText='';fbErr(e)})};
+verifyOtp=function(){if(!confirmResult)return alert('আগে OTP পাঠাও');
+ confirmResult.confirm(otpInput.value.trim()).then(function(){alert('✅ Login Successful');show('dashboard')})
+ .catch(function(){alert('ভুল OTP, আবার দেখে দাও')})};
+adminLoginFn=function(){FB_AUTH.signInWithEmailAndPassword(aemail.value.trim(),apass.value)
+ .then(function(){show('adminDash')}).catch(function(){alert('ভুল Email বা Password')})};
+function forgotAdminPass(){let em=aemail.value.trim()||'kainaathealthcare@gmail.com';
+ FB_AUTH.sendPasswordResetEmail(em).then(function(){alert('✅ '+em+' এই Email-এ Password বদলানোর link পাঠানো হয়েছে। Email খুলে link-এ click করো।')}).catch(fbErr)}
+let _origConfirm=confirmBooking;
+confirmBooking=function(i){let b=B[i];_origConfirm(i);
+ if(b&&b._id&&b._id!='pending')FB_DB.collection('bookings').doc(b._id).update({status:'confirmed'}).catch(fbErr)};
+let _origSaveProfile=saveProfile;
+saveProfile=function(){_origSaveProfile();
+ if(fbUser&&loggedMobile&&PROFILES[loggedMobile])
+  FB_DB.collection('profiles').doc(fbUser.uid).set(PROFILES[loggedMobile]).catch(fbErr)};
+let _origLogout=logoutPatient;
+logoutPatient=function(){FB_AUTH.signOut().catch(function(){});_origLogout()};
+</script>
+</body></html>
