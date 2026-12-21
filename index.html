@@ -472,8 +472,9 @@ function listenBookings(){if(bookingsUnsub)bookingsUnsub();if(!fbUser)return;
   list.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
   if(list.length||isAdminUser){B=list;try{localStorage.khc_bookings=JSON.stringify(B)}catch(e){}render()}
  },function(e){})}
-FB_AUTH.FB_AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+FB_AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
 FB_AUTH.onAuthStateChanged(function(u){fbUser=u;isAdminUser=!!(u&&u.email=='kainaathealthcare@gmail.com');
+ if(u&&localStorage.khc_logged_out=='1'&&u.email&&u.email.endsWith('@kainaathealthcare.app')){loggedMobile='';localStorage.removeItem('khc_logged_mobile');FB_AUTH.signOut().catch(function(){});navStack=[];display('home');return}
  if(u&&u.email&&u.email.endsWith('@kainaathealthcare.app')){loggedMobile=u.email.split('@')[0];localStorage.khc_logged_mobile=loggedMobile;
   pmobile.value=loggedMobile;bmobile.value=loggedMobile;
   FB_DB.collection('profiles').doc(u.uid).get().then(function(doc){if(doc.exists){PROFILES[loggedMobile]=doc.data();
